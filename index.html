@@ -35,6 +35,8 @@ button:hover,.btn:hover{border-color:var(--ac)}button:disabled{opacity:.4;cursor
 .grande{font-size:38px;color:var(--ac);font-variant-numeric:tabular-nums}
 .toast{position:fixed;left:16px;right:16px;top:16px;max-width:420px;margin:0 auto;z-index:9;background:var(--ac);color:#0B0E13;padding:14px;border-radius:14px;font-weight:800;text-align:center}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.cal span{position:relative;padding:8px 0;border-radius:9px;font-size:13px}.cal .hj{outline:1px solid var(--tx)}.cal .car::after{content:'';position:absolute;bottom:3px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:3px;background:#5CC8FF}
+#alarme{position:fixed;inset:0;z-index:10;background:#0B0E13f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;text-align:center}
+#alarme b{font-size:30px}#alarme button{width:190px;height:190px;border-radius:50%;background:var(--ac);border:0;color:#0B0E13;font-size:28px}
 .fixo{display:flex;flex-direction:column;gap:6px;font-size:13px}.ico{width:44px;min-height:44px;padding:0;flex:none;font-size:17px}
 input,select,textarea{width:100%;min-width:0;min-height:46px;border-radius:12px;border:1px solid #394253;background:var(--bg);color:var(--tx);font:500 16px system-ui,sans-serif;padding:0 12px}
 textarea{padding:10px 12px;resize:vertical}input::placeholder{color:#697488;font-size:13px}
@@ -87,6 +89,7 @@ nav button.sel{color:var(--ac)}nav svg{width:22px;height:22px;fill:none;stroke:c
 <div class="acoes"><button data-a="aj" data-v="-15">−15</button><button data-a="aj" data-v="15">+15</button><button class="on" data-a="pular" data-v="">Pular</button></div></div>
 <div class="bar"><i id="tb"></i></div>
 </div>
+<div id="alarme" hidden role="alertdialog" aria-labelledby="at"><b id="at"></b><button data-a="parar" data-v="">Parar</button></div>
 <nav id="nav" aria-label="Menu"></nav>
 <script>
 "use strict";
@@ -409,7 +412,7 @@ function salvarCardio(min){S.cardios.push({d:hoje(),tipo:S.cardio.tipo,tec:S.car
 function tickCardio(){
  const c=S.cardio;if(!c.ini)return;
  const passou=Math.floor((Date.now()-c.ini)/1000),tot=c.min*60;
- if(passou>=tot){bip();salvarCardio(+c.min);save();render();return}
+ if(passou>=tot){tocar('Cardio concluído!');salvarCardio(+c.min);save();render();return}
  const[,f,l]=CT[c.tec],nova=f?(passou%(f+l)<f?'FORTE':'LEVE'):'CONTÍNUO';
  if(fase&&nova!==fase)bip();fase=nova;
  const t=$('#ctempo');if(t){t.textContent=mmss(tot-passou);$('#cfase').textContent=nova}
@@ -490,6 +493,18 @@ function finalizar(){
  S.hist.push(h);S.cur=null;S.rest=null;resumo={...h,rec,feitas};tab='resumo';
 }
 // descanso, som e tela ligada
+let alarme=null,fimAlarme=null;
+function toque(){
+ if(navigator.vibrate)navigator.vibrate([200,100,200,100,200]);
+ if(!S.som||!audio)return;
+ if(audio.state==='suspended')audio.resume();
+ [0,.13,.26,.39].forEach(t=>{const o=audio.createOscillator(),g=audio.createGain(),i=audio.currentTime+t;o.type='square';o.frequency.value=2048;g.gain.setValueAtTime(.5,i);o.connect(g).connect(audio.destination);o.start(i);o.stop(i+.08)});
+}
+function tocar(titulo){
+ parar();toque();alarme=setInterval(toque,1000);fimAlarme=setTimeout(parar,60000);
+ $('#at').textContent=titulo;$('#alarme').hidden=false;
+}
+function parar(){clearInterval(alarme);clearTimeout(fimAlarme);alarme=null;if(navigator.vibrate)navigator.vibrate(0);const a=$('#alarme');if(a)a.hidden=true}
 let audio=null,trava=null;
 function prepararSom(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}}
 function bip(){if(navigator.vibrate)navigator.vibrate([300,150,300]);if(!S.som||!audio)return;[0,.25,.5].forEach(t=>{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g).connect(audio.destination);o.start(audio.currentTime+t);o.stop(audio.currentTime+t+.15)})}
@@ -500,7 +515,7 @@ function tick(){
  tickCardio();
  const el=$('#timer'),r=S.rest,s=r?Math.ceil((r.fim-Date.now())/1000):0;
  if(r&&s>0){el.hidden=false;$('#tn').textContent=mmss(s);$('#tt').textContent=r.txt;$('#tb').style.width=Math.min(100,s/r.tot*100)+'%'}
- else{if(r){if(r.fim>Date.now()-5000)bip();S.rest=null;save()}el.hidden=true}
+ else{if(r){if(r.fim>Date.now()-60000)tocar('Descanso acabou!');S.rest=null;save()}el.hidden=true}
  const c=$('#cron');if(c&&S.cur)c.textContent=mmss(Math.max(0,Math.floor((Date.now()-S.cur.ini)/1000)));
 }
 const btn=(a,v,txt,cls='',on)=>`<button class="${cls}${on?' on':''}" data-a="${a}" data-v="${v}"${on!==undefined?` aria-pressed="${!!on}"`:''}>${txt}</button>`;
@@ -603,7 +618,7 @@ perfil(){
  return head('Perfil')+`<section class="card"><div class="g3">${f('Idade','idade')}${f('Altura (cm)','altura')}${f('Peso (kg)','peso')}${f('Cintura (cm)','cintura')}${f('Pescoço (cm)','pescoco')}${f('Braço (cm)','braco')}</div></section>
  <div class="g3">${stat('IMC',h&&kg?br(kg/(h/100)**2):'—')}${stat('Gordura',v?br(g)+'%':'—')}${stat('Massa magra',v&&kg?br(kg*(1-g/100))+' kg':'—')}</div>
  <small>Gordura estimada pelo método da Marinha dos EUA (homens). Cintura medida na altura do umbigo.</small>
- <section class="card"><h3>Aviso do descanso</h3>${btn('som','',S.som?'Som ligado':'Som desligado','',S.som)}</section>
+ <section class="card"><h3>Aviso do descanso</h3><div class="g2">${btn('som','',S.som?'Som ligado':'Som desligado','',S.som)}${btn('testar','','Testar alarme')}</div></section>
  <section class="card"><h3>Cópia de segurança</h3><small>Os dados ficam só neste aparelho. Para passar do celular ao PC, baixe aqui e restaure lá.</small><div class="g2">${btn('exportar','','Baixar cópia')}${btn('importar','','Restaurar')}</div><input type="file" id="arq" accept=".json" hidden></section>`;
 }
 };
@@ -626,6 +641,9 @@ document.addEventListener('click',ev=>{
  const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;
  const a=b.dataset.a,v=b.dataset.v,was=tab;
  prepararSom();
+ if(alarme)parar();
+ if(a==='parar')return;
+ if(a==='testar'){tocar('Teste do alarme');return}
  if(a==='nav'){pick=null;if(v==='lista')filtro.q='';tab=v}
  else if(a==='ir')tab=v;
  else if(a==='abrir')abrirGerador(+v);
