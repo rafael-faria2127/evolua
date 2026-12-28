@@ -692,9 +692,9 @@ function calendario(){
  return `<section class="card"><div class="linha">${btn('mes',-1,'‹','ico')}<h3>${d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</h3>${btn('mes',1,'›','ico')}</div><div class="cal">${c}</div><small>Verde: musculação (${qt} ${qt===1?'dia':'dias'}). Ponto: cardio (${qc} ${qc===1?'dia':'dias'}).</small></section>`;
 }
 // ---------- parte do músculo ----------
-const PT={pSup:'Peito superior',pMed:'Peito médio',pInf:'Peito inferior',dorsal:'Dorsal (largura)',meio:'Meio das costas (espessura)',lombar:'Lombar',trSup:'Trapézio superior',trMI:'Trapézio médio e inferior',oAnt:'Ombro, cabeça frontal',oLat:'Ombro, cabeça média',oPost:'Ombro, cabeça posterior',bLonga:'Bíceps, cabeça longa (de fora)',bCurta:'Bíceps, cabeça curta (de dentro)',braq:'Braquial',tLongo:'Tríceps, cabeça longa',tLat:'Tríceps, cabeça lateral',tMed:'Tríceps, cabeça medial',flex:'Flexores do antebraço (palma)',ext:'Extensores do antebraço (dorso)',brr:'Braquiorradial',abSup:'Abdômen, parte de cima',abInf:'Abdômen, parte de baixo',obliq:'Oblíquos (lateral)',transv:'Transverso (estabilidade)',rf:'Reto femoral (meio da coxa)',vl:'Vasto lateral (fora)',vm:'Vasto medial (perto do joelho)',isq:'Posterior, cabeças longas',bfc:'Bíceps femoral, cabeça curta',gMax:'Glúteo máximo',gMed:'Glúteo médio',adut:'Adutores (parte de dentro)',gastro:'Gastrocnêmio (panturrilha alta)',soleo:'Sóleo (panturrilha baixa)',tib:'Tibial (canela)'};
+const PT={pSup:'Peito superior',pMed:'Peito médio',pInf:'Peito inferior',dorsal:'Dorsal (largura)',meio:'Meio das costas (espessura)',lombar:'Lombar',trSup:'Trapézio superior',trMI:'Trapézio médio e inferior',oAnt:'Ombro, cabeça frontal',oLat:'Ombro, cabeça média',oPost:'Ombro, cabeça posterior',bLonga:'Bíceps, cabeça longa (de fora)',bCurta:'Bíceps, cabeça curta (de dentro)',braq:'Braquial',tLongo:'Tríceps, cabeça longa',tLat:'Tríceps, cabeça lateral',tMed:'Tríceps, cabeça medial',flex:'Flexores do antebraço (palma)',ext:'Extensores do antebraço (dorso)',brr:'Braquiorradial',abRet:'Reto abdominal (a barriga toda)',obliq:'Oblíquos (lateral)',transv:'Transverso (estabilidade)',rf:'Reto femoral (meio da coxa)',vl:'Vasto lateral (fora)',vm:'Vasto medial (perto do joelho)',isq:'Posterior, cabeças longas',bfc:'Bíceps femoral, cabeça curta',gMax:'Glúteo máximo',gMed:'Glúteo médio',adut:'Adutores (parte de dentro)',gastro:'Gastrocnêmio (panturrilha alta)',soleo:'Sóleo (panturrilha baixa)',tib:'Tibial (canela)'};
 /* porções de cada músculo; as de EXIGE geram aviso quando ficam de fora */
-const PORC={peito:['pSup','pMed','pInf'],costas:['dorsal','meio'],trap:['trSup','trMI'],ombro:['oAnt','oLat','oPost'],biceps:['bLonga','bCurta','braq'],triceps:['tLongo','tLat','tMed'],ante:['flex','ext','brr'],abdomen:['abSup','abInf','obliq','transv'],lombar:['lombar'],quadri:['rf','vl','vm'],posterior:['isq','bfc'],gluteo:['gMax','gMed'],adutor:['adut','gMed'],pant:['gastro','soleo']};
+const PORC={peito:['pSup','pMed','pInf'],costas:['dorsal','meio'],trap:['trSup','trMI'],ombro:['oAnt','oLat','oPost'],biceps:['bLonga','bCurta','braq'],triceps:['tLongo','tLat','tMed'],ante:['flex','ext','brr'],abdomen:['abRet','obliq','transv'],lombar:['lombar'],quadri:['rf','vl','vm'],posterior:['isq','bfc'],gluteo:['gMax','gMed'],adutor:['adut','gMed'],pant:['gastro','soleo']};
 const BASEP={peito:'pMed',costas:'dorsal',trap:'trap',ombro:'oAnt',biceps:'biceps',triceps:'tLat',ante:'anteb',abdomen:'abRet',lombar:'lombar',quadri:'quad',posterior:'post',gluteo:'glut',adutor:'abdut',pant:'gastro'};
 const em=(l,id)=>l.split(' ').includes(id);
 function alvo(id){
@@ -710,12 +710,11 @@ function alvo(id){
    else if(b==='oAnt')a=['pSup'];break;
   case 'biceps':
    if(b==='braq'){f=['braq','brr'];a=['bLonga']}
-   else if(em('bicPolia roscaIncl roscaInclAlt roscaBayesian',id)){f=['bLonga'];a=['bCurta','braq']}
-   else if(em('roscaW roscaMaq roscaScottH roscaAranha roscaConc roscaAlta',id)){f=['bCurta'];a=['bLonga','braq']}
    else{f=['bLonga','bCurta'];a=['braq']}
    break;
   case 'triceps':
-   if(b==='tLongo'){a=['tLat','tMed']}
+   if(/frances/i.test(id)){f=['tLongo','tLat','tMed']}
+   else if(b==='tLongo'){a=['tLat','tMed']}
    else if(id==='tricInv'){f=['tMed'];a=['tLat']}
    else{f=['tLat','tMed'];if(x.c)a=['pMed','oAnt']}
    break;
@@ -726,11 +725,9 @@ function alvo(id){
    else f=['flex'];
    break;
   case 'abdomen':
-   if(b==='obliq')a=['transv','abSup'];
-   else if(em('abPernas abInfra abPendurado',id)){f=['abInf'];a=['abSup','obliq']}
-   else if(em('abCanivete abRemador',id))f=['abSup','abInf'];
-   else if(em('prancha deadbug montanha abRoda',id)){f=['transv','abSup'];a=['abInf','obliq']}
-   else{f=['abSup'];a=['abInf']}
+   if(b==='obliq')a=['transv','abRet'];
+   else if(em('prancha deadbug montanha abRoda',id)){f=['transv','abRet'];a=['obliq']}
+   else{f=['abRet'];a=['obliq']}
    break;
   case 'lombar':if(id==='terra')a=['gMax','isq','trSup'];else if(/terra|bomdia|hiper/i.test(id))a=['isq','gMax'];break;
   case 'quadri':
@@ -739,12 +736,32 @@ function alvo(id){
    if(/stiff|terra|pullThrough/i.test(id)){f=['isq'];a=['gMax','lombar']}else{f=['isq','bfc'];a=['gastro']}break;
   case 'gluteo':
    if(b==='abdut'||id==='abdMaqGlut'){f=['gMed'];a=['gMax']}
-   else{f=['gMax'];a=['isq'];if(/Uni|afundo|bulgaro/i.test(id))a.push('gMed')}break;
+   else{f=['gMax'];a=[];if(/Uni|afundo|bulgaro/i.test(id))a.push('gMed')}break;
   case 'adutor':f=b==='adut'?['adut']:['gMed'];break;
-  case 'pant':if(id==='tibial')f=['tib'];else a=b==='soleo'?['gastro']:['soleo'];break;
+  case 'pant':if(id==='tibial')f=['tib'];else if(b!=='soleo')f=['gastro','soleo'];break;
  }
  return{f,a:a.filter(k=>!f.includes(k))};
 }
+/* ===== O que os estudos mostram (revisão de dez/2026) ===== */
+const ESTUDO=[
+ ['supIncl supInclBarra supInclSmith supInclMaq crucIncl crossBaixo flexaoIncl','Banco inclinado fez crescer mais a parte de cima do peito que o reto. Vale ter os dois.'],
+ ['supReto supBarra supMaq supSmith','O reto trabalha mais o meio do peito; para a parte de cima, junte um inclinado.'],
+ ['frances francesPolia francesUni francesBarra','Braço acima da cabeça fez o tríceps crescer mais que na posição ao lado do corpo, principalmente a cabeça longa (estudo de 12 semanas).'],
+ ['corda tricBarraPolia tricUniPolia tricCross','Funciona, mas cresceu menos que a versão acima da cabeça. Junte um tríceps francês.'],
+ ['flexCad','A flexora sentada fez o posterior crescer mais que a deitada (14% contra 9% em 12 semanas). Prefira esta.'],
+ ['mesa flexUni flexPe','Se a academia tiver a cadeira flexora (sentada), ela mostrou mais crescimento que a deitada.'],
+ ['stiff stiffBarra terraRomeno stiffUni pullThrough','Não trabalha a cabeça curta do bíceps femoral: faça também uma flexora.'],
+ ['extens extUni sissy','Fez o reto femoral (meio da coxa) crescer mais que o agachamento.'],
+ ['agacha agachaBarra hack leg legHor frontSquat agachaHalter pendulum belt','Bom para os vastos, adutores e glúteo, mas pouco para o reto femoral: junte a extensora.'],
+ ['pantPe pantMaqPe pantBarra pantHalter pantSmith pantLeg pantLegHor pantUni pantBurro','Com o joelho estendido, o gastrocnêmio cresceu muito mais que sentado.'],
+ ['pant pantSentHalt','Sentada, o gastrocnêmio quase não cresceu. Para a panturrilha toda, prefira a versão em pé.'],
+ ['pelvica pelvicaMaq pelvicaUni','Para o glúteo máximo, teve crescimento parecido com o agachamento. Não substitui a flexora para o posterior.'],
+ ['roscaIncl roscaInclAlt roscaBayesian bicPolia','As duas cabeças trabalham. Em um estudo, o banco inclinado fez crescer mais a parte do braço perto do ombro que o banco Scott.'],
+ ['roscaW roscaMaq roscaScottH','As duas cabeças trabalham. Em um estudo, o Scott fez crescer mais a parte perto do cotovelo que o banco inclinado.'],
+ ['lateral lateralPolia lateralMaq lateralSent lateralIncl lateralAtras','Halter e polia deram o mesmo crescimento do ombro lateral. Use o que preferir.'],
+ ['puxAberta puxFechada puxSupinada puxNeutra','Estudos discordam sobre a pegada mudar muito o dorsal. Escolha a mais confortável e puxe com amplitude.'],
+ ['abPernas abInfra abPendurado','Não há prova sólida de que dá para treinar só a parte de baixo do abdômen: o músculo trabalha inteiro.']];
+const estudo=id=>ESTUDO.find(([l])=>l.split(' ').includes(id))?.[1]||'';
 const partes=id=>alvo(id).f;
 const secundarios=id=>alvo(id).a;
 const rotulo=id=>partes(id).map(k=>PT[k]).join(' e ');
@@ -753,14 +770,14 @@ function corpo(a,b=[]){
  const e=(k,x,y,rx,ry,m=100)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c(k)}"/><ellipse cx="${m-x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c(k)}"/>`;
  const r=(k,x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="${c(k)}"/>`;
  const sil='<g fill="#222936"><circle cx="50" cy="15" r="10"/><path d="M42 25h16l14 7q10 3 11 20l5 52-9 3-10-44-4 7-1 40 2 20-3 36-2 42H52l-2-90-2 90H39l-2-42-3-36 2-20-1-40-4-7-10 44-9-3 5-52q1-17 11-20l14-7z"/></g>';
- const frente=sil+r('pSup',36,35,13.5,7)+r('pSup',50.5,35,13.5,7)+r('pMed',36,43,13.5,8)+r('pMed',50.5,43,13.5,8)+r('pInf',38,52,11.5,5)+r('pInf',50.5,52,11.5,5)+e('oAnt',31.5,39,4,7)+e('oLat',25,40,3.5,8)+e('bLonga',21,58,2.6,11)+e('bCurta',26,58,2.4,10)+e('braq',19.5,70,2.6,5)+e('brr',15,82,2.3,8)+e('flex',19,89,2.8,11)+r('abSup',43.5,60,6,9)+r('abSup',50.5,60,6,9)+r('abSup',43.5,71,6,9)+r('abSup',50.5,71,6,9)+r('abInf',43.5,82,6,14)+r('abInf',50.5,82,6,14)+r('transv',42,98,16,4)+e('obliq',38.5,79,3,15)+e('gMed',36,110,2.5,8)+e('vl',38,134,2.8,21)+e('rf',43,130,2.8,21)+e('vm',45,153,2.8,8)+e('adut',47.5,122,2.2,15)+e('tib',40,183,2.3,13)+e('gastro',45,177,2.3,11);
+ const frente=sil+r('pSup',36,35,13.5,7)+r('pSup',50.5,35,13.5,7)+r('pMed',36,43,13.5,8)+r('pMed',50.5,43,13.5,8)+r('pInf',38,52,11.5,5)+r('pInf',50.5,52,11.5,5)+e('oAnt',31.5,39,4,7)+e('oLat',25,40,3.5,8)+e('bLonga',21,58,2.6,11)+e('bCurta',26,58,2.4,10)+e('braq',19.5,70,2.6,5)+e('brr',15,82,2.3,8)+e('flex',19,89,2.8,11)+r('abRet',43.5,60,6,9)+r('abRet',50.5,60,6,9)+r('abRet',43.5,71,6,9)+r('abRet',50.5,71,6,9)+r('abRet',43.5,82,6,14)+r('abRet',50.5,82,6,14)+r('transv',42,98,16,4)+e('obliq',38.5,79,3,15)+e('gMed',36,110,2.5,8)+e('vl',38,134,2.8,21)+e('rf',43,130,2.8,21)+e('vm',45,153,2.8,8)+e('adut',47.5,122,2.2,15)+e('tib',40,183,2.3,13)+e('gastro',45,177,2.3,11);
  const costas=sil+`<path d="M50 26L66 36 55 43 45 43 34 36z" fill="${c('trSup')}"/><path d="M45 44L55 44 50 66z" fill="${c('trMI')}"/><path d="M35 49L43 49 48 80 40 76z" fill="${c('dorsal')}"/><path d="M65 49L57 49 52 80 60 76z" fill="${c('dorsal')}"/>`+r('meio',41.5,46,4.5,16)+r('meio',54,46,4.5,16)+e('oPost',30,40,5,7)+e('tLongo',27.5,57,2.6,11)+e('tLat',22,54,2.6,10)+e('tMed',23.5,68,2.4,5)+e('ext',17,87,3.6,12)+r('lombar',43,82,6,17)+r('lombar',51,82,6,17)+e('gMed',39,103,5,4.5)+e('gMax',43,115,6.5,8.5)+e('isq',44,141,3.6,19)+e('bfc',37.8,149,2.2,11)+e('gastro',42,174,5,11)+e('soleo',42,192,3.5,9);
  return `<svg class="corpo" viewBox="0 0 200 220" role="img" aria-label="Músculo trabalhado: ${a.map(k=>PT[k]).join(', ')}">${frente}<g transform="translate(100)">${costas}</g><g fill="#98A3B3" font-size="10" text-anchor="middle"><text x="50" y="217">Frente</text><text x="150" y="217">Costas</text></g></svg>`;
 }
 const corpoEx=id=>corpo(partes(id),secundarios(id));
 // ---------- equilíbrio ----------
 const OPC=['trap','ante','lombar','adutor','gluteo'];
-const EXIGE={peito:['pSup','pMed'],costas:['dorsal','meio'],ombro:['oAnt','oLat','oPost'],biceps:['bLonga','bCurta'],triceps:['tLongo','tLat'],ante:['flex','ext'],abdomen:['abSup','abInf','obliq'],quadri:['rf','vl'],posterior:['isq','bfc'],pant:['gastro','soleo']};
+const EXIGE={peito:['pSup','pMed'],costas:['dorsal','meio'],ombro:['oAnt','oLat','oPost'],biceps:['bLonga','bCurta'],triceps:['tLongo','tLat'],ante:['flex','ext'],abdomen:['abRet','obliq'],quadri:['rf','vl'],posterior:['isq','bfc'],pant:['gastro','soleo']};
 const sugerir=(m,parte,fora)=>opcoes(m).filter(id=>!fora.includes(id)&&(!parte||partes(id).includes(parte))).sort((a,b)=>X[b].c-X[a].c)[0];
 // sugestões estáveis: não mudam a cada toque
 const memo={};
@@ -864,6 +881,7 @@ document.addEventListener('click',ev=>{const d=ev.target.closest('summary')?.par
 const AJUDA=[
  ['comecar','Por onde começar',['Em <b>Plano</b>, escolha quantos dias você treina por semana.','Em <b>Hoje</b>, toque em <b>Montar treino de hoje</b>.','Escolha músculos, tempo, técnica e aparelhos e toque em <b>Gerar treino</b>.','Toque em <b>Começar treino</b> ou salve como treino fixo do dia.']],
  ['palavras','Palavras da academia',['<b>Repetição:</b> fazer o movimento uma vez.','<b>Série:</b> um grupo de repetições seguidas, antes de descansar.','<b>Carga:</b> o peso usado.','<b>Porção ou cabeça:</b> parte de um músculo. O quadro de equilíbrio mostra quais ficaram de fora.','<b>Hipertrofia:</b> ganhar músculo. <b>Força:</b> levantar mais peso.','<b>Pirâmide:</b> sobe o peso e diminui as repetições.','<b>Drop-set:</b> ao não aguentar mais, baixa o peso e continua.','<b>Rest-pause:</b> pausa curta e mais algumas repetições.','<b>Bi-set:</b> dois exercícios seguidos sem descanso entre eles.','<b>Aquecimento:</b> séries leves antes do peso de verdade.']],
+ ['estudos','De onde vêm as indicações',['O foco de cada exercício segue estudos de crescimento muscular quando existem; no resto, anatomia e prática comum.','Principais: Maeo (tríceps e posterior), Kinoshita (panturrilha), Plotkin (glúteo), Larsen (elevação lateral), Wolf (amplitude).','Muitos estudos são curtos e com iniciantes, então trate como tendência.','Amplitude completa e boa carga importam mais que o detalhe do exercício.','O app não substitui um profissional de educação física. Com dor ou problema de saúde, procure avaliação.']],
  ['montar','Montar e ajustar o treino',['<b>Subir</b> muda a ordem, <b>Trocar</b> sugere outro e <b>Tirar</b> remove.','<b>−</b> e <b>+</b> mudam o número de séries.','<b>+ Adicionar exercício</b> abre a lista completa.','O quadro de equilíbrio mostra o que está faltando ou sobrando.']],
  ['treinar','Durante o treino',['Toque no exercício para abrir as séries.','Digite a carga e as repetições e toque em <b>✓</b>: o descanso começa sozinho.','No alarme, toque em <b>Parar</b>. Deixe o volume de mídia alto e a tela ligada.','Ao terminar, toque em <b>Finalizar treino</b>. Sem isso ele não entra no histórico.']],
  ['fixo','Treino fixo da semana',['Depois de gerar, escolha o dia em <b>Salvar como treino fixo</b>.','Em <b>Plano</b> você muda a ordem e o nome dos dias.','O app avisa quando for hora de trocar o treino.']],
@@ -999,7 +1017,7 @@ lista(){
 det(){
  const x=X[det];
  return btn('voltar','','← Voltar','link')+head(esc(x.n),MUS[x.m]+' · '+EQ[x.e])+
- `<section class="card"><h3>Onde pega</h3>${corpoEx(det)}${listaPorc(PORC[x.m].map(p=>[p,partes(det).includes(p)?2:secundarios(det).includes(p)?1:0]))}<p><b>Foco:</b> ${partes(det).map(k=>PT[k]).join(', ')}${secundarios(det).length?'<br><small>Ajuda também: '+secundarios(det).map(k=>PT[k]).join(', ')+'</small>':''}</p></section><section class="card"><h3>Como fazer</h3><ol>${x.p.map(p=>`<li>${esc(p)}</li>`).join('')}</ol></section>
+ `<section class="card"><h3>Onde pega</h3>${corpoEx(det)}${listaPorc(PORC[x.m].map(p=>[p,partes(det).includes(p)?2:secundarios(det).includes(p)?1:0]))}<p><b>Foco:</b> ${partes(det).map(k=>PT[k]).join(', ')}${secundarios(det).length?'<br><small>Ajuda também: '+secundarios(det).map(k=>PT[k]).join(', ')+'</small>':''}</p></section>${estudo(det)?`<section class="card"><h3>O que os estudos mostram</h3><p>${estudo(det)}</p></section>`:''}<section class="card"><h3>Como fazer</h3><ol>${x.p.map(p=>`<li>${esc(p)}</li>`).join('')}</ol></section>
  <a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent('como fazer '+x.n)}">▶ Ver vídeos no YouTube</a>
  ${textoRecorde(det)}<label>Minhas anotações<textarea data-nota="${det}" rows="3">${esc(S.notas[det]||'')}</textarea></label>`;
 },
