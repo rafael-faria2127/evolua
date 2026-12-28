@@ -101,6 +101,7 @@ body.andamento main{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 .tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tres button{font-size:13px;padding:0 4px}
 .pega{justify-content:flex-start;gap:12px;padding:8px 10px;text-align:left;height:auto}.pega .corpo{width:104px;flex:none;margin:0}.pega span{display:flex;flex-direction:column;gap:4px;min-width:0}.pega b{font-size:13px}.pega small{font-weight:400}
 .porc{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:13px}.porc li{margin:0;display:flex;gap:8px}.porc i{font-style:normal;width:14px;flex:none;text-align:center}.porc .v2 i{color:var(--ac)}.porc .v1{color:var(--mut)}.porc .v0{color:#FFCF5C}
+.varias{max-height:320px;overflow-y:auto}.varias .sug small{display:block;opacity:.7}
 </style>
 </head>
 <body>
@@ -303,6 +304,68 @@ encolhInc|Encolhimento no banco inclinado|trap|H|0|trap|Peito no banco;Suba os o
 remAltaBarra|Remada alta com barra|trap|B|1|trap|Pegada um pouco aberta;Cotovelos até a altura dos ombros;Pare se o ombro doer
 encolhBarraAtras|Encolhimento com barra atrás|trap|B|0|trap|Barra atrás das coxas;Suba os ombros;Desça alongando
 encolhMaqPe|Encolhimento na máquina|trap|M|0|trap|Braços retos;Suba os ombros;Sem girar
+supInclPolia|Supino inclinado na polia|peito|P|1|pSup|Escápulas apoiadas e peito aberto;Desça com controle até alongar;Empurre ou feche sem tirar os ombros do lugar
+supInclNeutro|Supino inclinado com halteres pegada neutra|peito|H|1|pSup|Escápulas apoiadas e peito aberto;Desça com controle até alongar;Empurre ou feche sem tirar os ombros do lugar
+supRetoNeutro|Supino reto com halteres pegada neutra|peito|H|1|pMed|Escápulas apoiadas e peito aberto;Desça com controle até alongar;Empurre ou feche sem tirar os ombros do lugar
+supUnilateral|Supino unilateral com halter|peito|H|1|pMed|Escápulas apoiadas e peito aberto;Desça com controle até alongar;Empurre ou feche sem tirar os ombros do lugar
+supMaqUni|Supino unilateral na máquina|peito|M|1|pMed|Escápulas apoiadas e peito aberto;Desça com controle até alongar;Empurre ou feche sem tirar os ombros do lugar
+supChao|Supino no chão com halteres|peito|H|1|pMed|Escápulas apoiadas e peito aberto;Desça com controle até alongar;Empurre ou feche sem tirar os ombros do lugar
+supPegadaAberta|Supino reto com barra pegada aberta|peito|B|1|pMed|Escápulas apoiadas e peito aberto;Desça com controle até alongar;Empurre ou feche sem tirar os ombros do lugar
+crucDecl|Crucifixo declinado com halteres|peito|H|0|pInf|Escápulas apoiadas e peito aberto;Desça com controle até alongar;Empurre ou feche sem tirar os ombros do lugar
+crucInclPolia|Crucifixo inclinado na polia|peito|P|0|pSup|Escápulas apoiadas e peito aberto;Desça com controle até alongar;Empurre ou feche sem tirar os ombros do lugar
+crucPolia|Crucifixo reto na polia|peito|P|0|pMed|Escápulas apoiadas e peito aberto;Desça com controle até alongar;Empurre ou feche sem tirar os ombros do lugar
+svend|Aperto de anilha à frente (Svend press)|peito|B|0|pMed|Escápulas apoiadas e peito aberto;Desça com controle até alongar;Empurre ou feche sem tirar os ombros do lugar
+flexaoDiamInc|Flexão inclinada na barra do Smith|peito|M|1|pInf|Escápulas apoiadas e peito aberto;Desça com controle até alongar;Empurre ou feche sem tirar os ombros do lugar
+puxTriangulo|Puxada alta com triângulo|costas|P|1|dorsal|Peito aberto;Leve os cotovelos para trás ou para baixo;Volte alongando as costas
+puxAtras|Puxada alta atrás da nuca|costas|P|1|dorsal|Peito aberto;Leve os cotovelos para trás ou para baixo;Volte alongando as costas
+remSentMaqUni|Remada unilateral na máquina|costas|M|1|meio|Peito aberto;Leve os cotovelos para trás ou para baixo;Volte alongando as costas
+remCavMaq|Remada cavalinho na máquina|costas|M|1|meio|Peito aberto;Leve os cotovelos para trás ou para baixo;Volte alongando as costas
+remTriangulo|Remada baixa com triângulo|costas|P|1|meio|Peito aberto;Leve os cotovelos para trás ou para baixo;Volte alongando as costas
+remSupinadaPolia|Remada baixa supinada|costas|P|1|dorsal|Peito aberto;Leve os cotovelos para trás ou para baixo;Volte alongando as costas
+remLandmine|Remada unilateral com barra no canto (landmine)|costas|B|1|dorsal|Peito aberto;Leve os cotovelos para trás ou para baixo;Volte alongando as costas
+fixaSupAssist|Barra fixa supinada assistida|costas|M|1|dorsal|Peito aberto;Leve os cotovelos para trás ou para baixo;Volte alongando as costas
+elevLatUni|Elevação lateral unilateral com halter|ombro|H|0|oLat|Carga moderada e tronco firme;Suba sem embalo;Desça devagar
+elevLatCurv|Elevação lateral inclinado segurando no apoio|ombro|H|0|oLat|Carga moderada e tronco firme;Suba sem embalo;Desça devagar
+elevLatPolUni|Elevação lateral unilateral na polia baixa|ombro|P|0|oLat|Carga moderada e tronco firme;Suba sem embalo;Desça devagar
+elevFrontUni|Elevação frontal alternada com halteres|ombro|H|0|oAnt|Carga moderada e tronco firme;Suba sem embalo;Desça devagar
+elevFrontMartelo|Elevação frontal pegada neutra|ombro|H|0|oAnt|Carga moderada e tronco firme;Suba sem embalo;Desça devagar
+elevPostUni|Elevação posterior unilateral na polia|ombro|P|0|oPost|Carga moderada e tronco firme;Suba sem embalo;Desça devagar
+elevPostHalt|Elevação posterior curvado com halteres|ombro|H|0|oPost|Carga moderada e tronco firme;Suba sem embalo;Desça devagar
+elevW|Elevação em W no banco inclinado|ombro|H|0|oPost|Carga moderada e tronco firme;Suba sem embalo;Desça devagar
+desenvSentBarra|Desenvolvimento sentado com barra|ombro|B|1|oAnt|Carga moderada e tronco firme;Suba sem embalo;Desça devagar
+desenvLandmine|Desenvolvimento com barra no canto (landmine)|ombro|B|1|oAnt|Carga moderada e tronco firme;Suba sem embalo;Desça devagar
+desenvPolia|Desenvolvimento na polia|ombro|P|1|oAnt|Carga moderada e tronco firme;Suba sem embalo;Desça devagar
+roscaPoliaUni|Rosca unilateral na polia baixa|biceps|P|0|biceps|Cotovelos parados;Suba sem balançar o corpo;Desça até quase estender
+roscaInclPolia|Rosca no banco inclinado na polia|biceps|P|0|biceps|Cotovelos parados;Suba sem balançar o corpo;Desça até quase estender
+roscaScottPolia|Rosca Scott na polia|biceps|P|0|biceps|Cotovelos parados;Suba sem balançar o corpo;Desça até quase estender
+roscaMarteloIncl|Rosca martelo no banco inclinado|biceps|H|0|braq|Cotovelos parados;Suba sem balançar o corpo;Desça até quase estender
+roscaMarteloCruz|Rosca martelo cruzada|biceps|H|0|braq|Cotovelos parados;Suba sem balançar o corpo;Desça até quase estender
+roscaPegadaLarga|Rosca direta com barra pegada aberta|biceps|B|0|biceps|Cotovelos parados;Suba sem balançar o corpo;Desça até quase estender
+roscaSmith|Rosca direta no Smith|biceps|M|0|biceps|Cotovelos parados;Suba sem balançar o corpo;Desça até quase estender
+francesCordaBaixa|Tríceps francês na polia baixa com corda|triceps|P|0|tLongo|Cotovelos fixos;Estenda até o fim;Volte alongando
+francesMaq|Tríceps francês na máquina|triceps|M|0|tLongo|Cotovelos fixos;Estenda até o fim;Volte alongando
+francesSentUni|Tríceps francês unilateral na polia|triceps|P|0|tLongo|Cotovelos fixos;Estenda até o fim;Volte alongando
+testaPolia|Tríceps testa na polia|triceps|P|0|tLongo|Cotovelos fixos;Estenda até o fim;Volte alongando
+tricBarraV|Tríceps na polia com barra V|triceps|P|0|tLat|Cotovelos fixos;Estenda até o fim;Volte alongando
+flexaoFechada|Flexão fechada|triceps|C|1|tLat|Cotovelos fixos;Estenda até o fim;Volte alongando
+abMaqSentado|Abdominal na máquina sentado|abdomen|M|0|abdomen|Lombar controlada;Solte o ar ao contrair;Sem puxar o pescoço
+elevPernasChao|Elevação de pernas deitado|abdomen|C|0|abdomen|Lombar controlada;Solte o ar ao contrair;Sem puxar o pescoço
+toqueCalc|Toque nos calcanhares (oblíquos)|abdomen|C|0|obliq|Lombar controlada;Solte o ar ao contrair;Sem puxar o pescoço
+pranchaRem|Prancha com toque no ombro|abdomen|C|0|abdomen|Lombar controlada;Solte o ar ao contrair;Sem puxar o pescoço
+agachaSmithSumo|Agachamento sumô no Smith|quadri|M|1|quad|Pés firmes e coluna reta;Desça com controle, joelhos na direção dos pés;Suba empurrando o chão
+agachaSmithFrente|Agachamento frontal no Smith|quadri|M|1|quad|Pés firmes e coluna reta;Desça com controle, joelhos na direção dos pés;Suba empurrando o chão
+legUni|Leg press unilateral|quadri|M|1|quad|Pés firmes e coluna reta;Desça com controle, joelhos na direção dos pés;Suba empurrando o chão
+passadaBarra|Passada com barra|quadri|B|1|quad|Pés firmes e coluna reta;Desça com controle, joelhos na direção dos pés;Suba empurrando o chão
+passadaAndando|Avanço caminhando com halteres|quadri|H|1|quad|Pés firmes e coluna reta;Desça com controle, joelhos na direção dos pés;Suba empurrando o chão
+agachaParede|Agachamento isométrico na parede|quadri|C|0|quad|Pés firmes e coluna reta;Desça com controle, joelhos na direção dos pés;Suba empurrando o chão
+terraHalter|Levantamento terra com halteres|posterior|H|1|post|Coluna reta;Desça com controle sentindo alongar;Volte contraindo
+stiffSmith|Stiff no Smith|posterior|M|1|post|Coluna reta;Desça com controle sentindo alongar;Volte contraindo
+flexaoBola|Flexão de joelhos na bola|posterior|C|0|post|Coluna reta;Desça com controle sentindo alongar;Volte contraindo
+pelvicaSmith|Elevação pélvica no Smith|gluteo|M|0|glut|Tronco firme;Estenda o quadril até o fim;Segure um instante
+pelvicaHalt|Elevação pélvica com halter|gluteo|H|0|glut|Tronco firme;Estenda o quadril até o fim;Segure um instante
+coiceMaqUni|Extensão de quadril na polia com joelho estendido|gluteo|P|0|glut|Tronco firme;Estenda o quadril até o fim;Segure um instante
+pantPeUniHalt|Panturrilha unilateral com halter|pant|H|0|gastro|Ponta dos pés no apoio;Desça o calcanhar até alongar;Suba tudo e segure
+pantPolia|Panturrilha em pé na polia|pant|P|0|gastro|Ponta dos pés no apoio;Desça o calcanhar até alongar;Suba tudo e segure
 elevY|Elevação em Y no banco inclinado|trap|H|0|trMI|Peito apoiado no banco inclinado;Suba os braços formando um Y, polegares para cima;Use peso bem leve
 rotExt|Rotação externa na polia|ombro|P|0|mang|Cotovelo colado ao corpo, dobrado a 90 graus;Gire o antebraço para fora;Carga leve, sem dar tranco
 rotInt|Rotação interna na polia|ombro|P|0|mang|Cotovelo colado ao corpo;Gire o antebraço para dentro;Carga leve e movimento lento
@@ -755,14 +818,14 @@ function alvo(id){
 const ESTUDO=[
  ['supIncl supInclBarra supInclSmith supInclMaq crucIncl crossBaixo flexaoIncl','Banco inclinado fez crescer mais a parte de cima do peito que o reto. Vale ter os dois.'],
  ['supReto supBarra supMaq supSmith','O reto trabalha mais o meio do peito; para a parte de cima, junte um inclinado.'],
- ['frances francesPolia francesUni francesBarra','Braço acima da cabeça fez o tríceps crescer mais que na posição ao lado do corpo, principalmente a cabeça longa (estudo de 12 semanas).'],
+ ['frances francesPolia francesUni francesBarra francesCordaBaixa francesMaq francesSentUni','Braço acima da cabeça fez o tríceps crescer mais que na posição ao lado do corpo, principalmente a cabeça longa (estudo de 12 semanas).'],
  ['corda tricBarraPolia tricUniPolia tricCross','Funciona, mas cresceu menos que a versão acima da cabeça. Junte um tríceps francês.'],
  ['flexCad','A flexora sentada fez o posterior crescer mais que a deitada (14% contra 9% em 12 semanas). Prefira esta.'],
  ['mesa flexUni flexPe','Se a academia tiver a cadeira flexora (sentada), ela mostrou mais crescimento que a deitada.'],
  ['stiff stiffBarra terraRomeno stiffUni pullThrough','Não trabalha a cabeça curta do bíceps femoral: faça também uma flexora.'],
  ['extens extUni sissy','Fez o reto femoral (meio da coxa) crescer mais que o agachamento.'],
  ['agacha agachaBarra hack leg legHor frontSquat agachaHalter pendulum belt','Bom para os vastos, adutores e glúteo, mas pouco para o reto femoral: junte a extensora.'],
- ['pantPe pantMaqPe pantBarra pantHalter pantSmith pantLeg pantLegHor pantUni pantBurro','Com o joelho estendido, o gastrocnêmio cresceu muito mais que sentado.'],
+ ['pantPe pantMaqPe pantBarra pantHalter pantSmith pantLeg pantLegHor pantUni pantBurro pantPeUniHalt pantPolia','Com o joelho estendido, o gastrocnêmio cresceu muito mais que sentado.'],
  ['pant pantSentHalt','Sentada, o gastrocnêmio quase não cresceu. Para a panturrilha toda, prefira a versão em pé.'],
  ['pelvica pelvicaMaq pelvicaUni','Para o glúteo máximo, teve crescimento parecido com o agachamento. Não substitui a flexora para o posterior.'],
  ['roscaIncl roscaInclAlt roscaBayesian bicPolia','As duas cabeças trabalham. Em um estudo, o banco inclinado fez crescer mais a parte do braço perto do ombro que o banco Scott.'],
@@ -905,7 +968,7 @@ const AJUDA=[
  ['comecar','Por onde começar',['Em <b>Plano</b>, escolha quantos dias você treina por semana.','Em <b>Hoje</b>, toque em <b>Montar treino de hoje</b>.','Escolha músculos, tempo, técnica e aparelhos e toque em <b>Gerar treino</b>.','Toque em <b>Começar treino</b> ou salve como treino fixo do dia.']],
  ['palavras','Palavras da academia',['<b>Repetição:</b> fazer o movimento uma vez.','<b>Série:</b> um grupo de repetições seguidas, antes de descansar.','<b>Carga:</b> o peso usado.','<b>Porção ou cabeça:</b> parte de um músculo. O quadro de equilíbrio mostra quais ficaram de fora.','<b>Hipertrofia:</b> ganhar músculo. <b>Força:</b> levantar mais peso.','<b>Pirâmide:</b> sobe o peso e diminui as repetições.','<b>Drop-set:</b> ao não aguentar mais, baixa o peso e continua.','<b>Rest-pause:</b> pausa curta e mais algumas repetições.','<b>Bi-set:</b> dois exercícios seguidos sem descanso entre eles.','<b>Aquecimento:</b> séries leves antes do peso de verdade.']],
  ['estudos','De onde vêm as indicações',['O foco de cada exercício segue estudos de crescimento muscular quando existem; no resto, anatomia e prática comum.','Principais: Maeo (tríceps e posterior), Kinoshita (panturrilha), Plotkin (glúteo), Larsen (elevação lateral), Wolf (amplitude).','Muitos estudos são curtos e com iniciantes, então trate como tendência.','Amplitude completa e boa carga importam mais que o detalhe do exercício.','O app não substitui um profissional de educação física. Com dor ou problema de saúde, procure avaliação.']],
- ['montar','Montar e ajustar o treino',['<b>Subir</b> muda a ordem, <b>Trocar</b> sugere outro e <b>Tirar</b> remove.','<b>−</b> e <b>+</b> mudam o número de séries.','<b>+ Adicionar exercício</b> abre a lista completa.','O quadro de equilíbrio mostra o que está faltando ou sobrando.']],
+ ['montar','Montar e ajustar o treino',['Já tem um treino? Em <b>Hoje</b>, toque em <b>Já tenho meu treino</b> e digite ou cole os exercícios: o app reconhece o tipo e mostra o que falta.','<b>Subir</b> muda a ordem, <b>Trocar</b> sugere outro e <b>Tirar</b> remove.','<b>−</b> e <b>+</b> mudam o número de séries.','<b>+ Adicionar exercício</b> abre a lista completa.','O quadro de equilíbrio mostra o que está faltando ou sobrando.']],
  ['treinar','Durante o treino',['Toque no exercício para abrir as séries.','Digite a carga e as repetições e toque em <b>✓</b>: o descanso começa sozinho.','No alarme, toque em <b>Parar</b>. Deixe o volume de mídia alto e a tela ligada.','Ao terminar, toque em <b>Finalizar treino</b>. Sem isso ele não entra no histórico.']],
  ['fixo','Treino fixo da semana',['Depois de gerar, escolha o dia em <b>Salvar como treino fixo</b>.','Em <b>Plano</b> você muda a ordem e o nome dos dias.','O app avisa quando for hora de trocar o treino.']],
  ['falta','Faltei ou vou menos dias',['Em <b>Hoje</b>, abra <b>Vou treinar menos dias</b>.','Escolha quantos dias consegue ir: o app junta o que falta.']],
@@ -920,8 +983,8 @@ function topicos(){
  return l.map(([k,t,p])=>dobra('aj-'+k,t,'',`<ol>${p.map(x=>`<li>${x}</li>`).join('')}</ol>`,!!q)).join('')||'<div class="card vazio">Nada encontrado. Tente outra palavra.</div>';
 }
 const guia=()=>!S.guia&&!S.hist.length?`<section class="card guia"><h3>👋 Primeira vez aqui?</h3><ol><li>Escolha seus dias em <b>Plano</b>.</li><li>Toque em <b>Montar treino de hoje</b>.</li><li>Marque <b>✓</b> em cada série e finalize.</li></ol><div class="g2">${btn('ir','ajuda','Como usar')}${btn('entendi','','Entendi','on')}</div>${!N.user&&N.estado==='pronto'?btn('entrar','','Já usa o app? Entrar com Google','link'):''}</section>`:'';
-const AJ_TELA={resumo:'evolucao',hoje:'comecar',gerar:'montar',treino:'treinar',plano:'fixo',evolucao:'evolucao',perfil:'dados'};
-const PAI={gerar:'hoje',treino:'hoje',resumo:'hoje'};
+const AJ_TELA={montar:'montar',resumo:'evolucao',hoje:'comecar',gerar:'montar',treino:'treinar',plano:'fixo',evolucao:'evolucao',perfil:'dados'};
+const PAI={montar:'hoje',gerar:'hoje',treino:'hoje',resumo:'hoje'};
 function orientar(){
  const app=$('#app'),h1=app.querySelector('h1');
  if(AJ_TELA[tab]&&h1&&tab!=='treino'){
@@ -991,7 +1054,7 @@ hoje(){
  guia()+`<div class="cols"><div class="stack">
  ${ct?`<section class="hero"><span>Semana ajustada</span><h2>${esc(ct.nome)}</h2><p>${ct.ex.length} exercícios</p>${btn('ccomecar',ci,'▶ Começar treino')}</section>`:`<section class="hero"><span>Sugestão de hoje · dia ${i+1} de ${S.dias}</span><h2>${esc(d.n)}</h2><p>${d.m.map(m=>MUS[m]).join(' · ')}</p>${d.ex&&d.ex.length?btn('comecar',i,'▶ Começar meu treino fixo')+btn('abrir',i,'Ver ou editar'):btn('abrir',i,'Montar treino de hoje')}</section>`}
  <section class="card"><div class="linha"><b>Sua semana</b><b>${n} de ${S.dias} treinos</b></div>${barra(n/S.dias*100)}<small>Semanas seguidas: ${sequencia()} · Total de treinos: ${S.hist.length}</small>${temSemana()?btn('compartilhar','','Compartilhar minha semana','mini'):''}</section>${cardAvisos()}
- <button data-a="livre">Escolher os músculos na hora</button></div>
+ ${btn('ir','montar','✍️ Já tenho meu treino: montar')}<button data-a="livre">Escolher os músculos na hora</button></div>
  <div class="stack">
  ${dobra('ordem','Ordem da semana',sp.length+' dias',`<section class="card">${sp.map((t,k)=>btn('abrir',k,(k+1)+'. '+esc(t.n),'dia',k===i)).join('')}${btn('ir','plano','Mudar ordem','mini')}</section>`)}
  ${dobra('curta','Vou treinar menos dias','Junta o que falta em menos treinos',cardCurta(),!!ct)}
@@ -1046,7 +1109,7 @@ det(){
 },
 plano(){
  return head('Meu plano','Escolha os dias, mude a ordem com ↑ ↓ e toque nos músculos para personalizar.')+
- `<section class="card"><h3>Dias de treino por semana</h3>${chips(DIAS,v=>v==S.dias,'dias')}</section>
+ btn('ir','montar','✍️ Montar com meus exercícios')+`<section class="card"><h3>Dias de treino por semana</h3>${chips(DIAS,v=>v==S.dias,'dias')}</section>
  <div class="grade">${split().map((d,i)=>`<section class="card"><div class="linha"><h3>Dia ${i+1}</h3><div class="acoes">${i?btn('dsobe',i,'↑','ico'):''}${i<S.dias-1?btn('ddesce',i,'↓','ico'):''}${btn('abrir',i,'Treinar','mini')}</div></div><input data-nome="${i}" value="${esc(d.n)}" aria-label="Nome do dia ${i+1}">${d.ex&&d.ex.length?`<div class="fixo"><b>Treino fixo desde ${data(d.desde)}</b>${d.ex.map(e=>`<div class="linha"><span>${esc(X[e.id].n)}</span><small>${e.s} séries</small></div>`).join('')}<div class="g2">${btn('abrir',i,'Editar')}${btn('apagarfixo',i,'Apagar fixo')}</div></div>`:''}${dobra('mus'+i,'Músculos do dia',d.m.map(m=>MUS[m]).join(', '),'<div class="chips">'+Object.entries(MUS).map(([k,n])=>btn('pm',i+':'+k,n,'chip',d.m.includes(k))).join('')+'</div>')}</section>`).join('')}</div>
  ${dobra('todos','Todos os músculos','Veja quais estão na sua semana',cardTodos())}
  ${dobra('prontos','Treinos prontos','8 programas com técnicas estudadas',cardProg())}
@@ -1088,7 +1151,7 @@ perfil(){
 }
 };
 function resultados(){
- const q=filtro.q.toLowerCase(),r=Object.keys(X).filter(id=>(q||!filtro.m||X[id].m===filtro.m)&&(!filtro.e||X[id].e===filtro.e)&&X[id].n.toLowerCase().includes(q));
+ const q=semAc(filtro.q),r=Object.keys(X).filter(id=>(q||!filtro.m||X[id].m===filtro.m)&&(!filtro.e||X[id].e===filtro.e)&&semAc(X[id].n).includes(q));
  return r.map(id=>`<div class="card">${itemEx(id,pick?`<div class="acoes">${btn('escolhe',id,'+','ico')}</div>`:'')}</div>`).join('')||'<div class="card vazio">Nenhum exercício com esse filtro.</div>';
 }
 const NAV={hoje:['Hoje','M3 11 12 3l9 8v10h-6v-6H9v6H3z'],plano:['Plano','M4 5h16v16H4zM4 10h16M9 3v4M15 3v4'],lista:['Exercícios','M2 10v4M6 6v12M18 6v12M22 10v4M6 12h12'],evolucao:['Evolução','M4 20V12M10 20V4M16 20v-9M22 20H2'],perfil:['Perfil','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-5 15-5 16 0'],ajuda:['Ajuda','M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17.5v.01']};
@@ -1189,6 +1252,7 @@ document.addEventListener('click',ev=>{
   // o histórico acompanha o treino que mudou de posição
   [...S.hist,S.cur,ger].forEach(h=>{if(h&&(h.dias===S.dias||h===ger)){if(h.dia===i)h.dia=j;else if(h.dia===j)h.dia=i}});
  }
+ else if(a.startsWith('mt-'))acaoMontar(a,v);
  else if(a==='incluir')incluirMusculo(v);
  else if(a==='pm'){const[i,m]=v.split(':'),d=editarSplit()[i];d.m=d.m.includes(m)?d.m.filter(x=>x!==m):[...d.m,m]}
  else if(a==='padrao'){if(!confirm('Apagar sua divisão personalizada?'))return;delete S.splits[S.dias]}
@@ -1252,6 +1316,116 @@ document.addEventListener('change',ev=>{
   }).catch(()=>alert('Este arquivo não é uma cópia válida do app.'));
  }
 });
+
+/* ===== Montar meu treino: o app reconhece o tipo e sugere o que falta ===== */
+const TIPOS={pernas:['Pernas completas',['quadri','posterior','gluteo','pant']],push:['Peito, tríceps e ombro',['peito','triceps','ombro']],peitri:['Peito e tríceps',['peito','triceps']],pull:['Costas e bíceps',['costas','biceps']],ombro:['Ombro e abdômen',['ombro','trap','abdomen']],bracos:['Braços e antebraço',['biceps','triceps','ante']],sup:['Superior completo',['peito','costas','ombro','biceps','triceps']],todo:['Corpo todo',['quadri','posterior','peito','costas','ombro','abdomen']],core:['Abdômen e lombar',['abdomen','lombar']]};
+function tipoDe(ids){
+ const p=[...new Set(ids.map(i=>X[i].m))],leg=['quadri','posterior','gluteo','adutor'],so=l=>f.every(m=>l.includes(m));
+ const f=p.filter(m=>!['abdomen','lombar','pescoco','pant'].includes(m));
+ if(!p.length)return '';
+ if(!f.length)return p.includes('pant')?'pernas':'core';
+ if(so(leg))return 'pernas';
+ if(f.some(m=>leg.includes(m)))return 'todo';
+ if(so(['peito','triceps']))return 'peitri';
+ if(so(['costas','biceps','trap','ante'])&&(f.includes('costas')||f.includes('biceps')))return 'pull';
+ if(so(['biceps','triceps','ante']))return 'bracos';
+ if(so(['ombro','trap']))return 'ombro';
+ if(so(['peito','triceps','ombro','trap']))return 'push';
+ return 'sup';
+}
+const semAc=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const VAZIAS=new Set('de da do na no com em o a os as para ao e um uma the kg reps rep serie series'.split(' '));
+const palavras=s=>semAc(s).split(' ').filter(w=>w&&!VAZIAS.has(w)&&!/^\d/.test(w)).map(w=>({halteres:'halter',pulley:'polia',puley:'polia',crossover:'cross',puxador:'puxada',agacho:'agachamento',voador:'peck',smit:'smith',smiti:'smith'}[w]||w));
+// nome curto que o pessoal fala → exercício mais comum
+const APELIDO={'supino':'supReto','supino reto':'supReto','supino inclinado':'supIncl','agachamento':'agachaBarra','agachamento livre':'agachaBarra','leg':'leg','leg press':'leg','extensora':'extens','cadeira extensora':'extens','flexora':'mesa','mesa flexora':'mesa','flexora deitada':'mesa','flexora deitado':'mesa','flexora sentada':'flexCad','flexora sentado':'flexCad','triceps polia':'tricBarraPolia','triceps pulley':'tricBarraPolia','cadeira flexora':'flexCad','stiff':'stiff','panturrilha':'pantMaqPe','gemeos':'pantMaqPe','panturrilha sentado':'pant','panturrilha sentada':'pant','panturrilha pe':'pantMaqPe','remada':'remPolia','remada baixa':'remPolia','remada curvada':'remCurvada','puxada':'puxAberta','puxada alta':'puxAberta','puxada frente':'puxAberta','barra fixa':'fixa','rosca':'rosca','rosca direta':'roscaBarra','rosca martelo':'martelo','martelo':'martelo','triceps':'corda','triceps corda':'corda','triceps testa':'testa','triceps frances':'frances','desenvolvimento':'desenv','elevacao lateral':'lateral','lateral':'lateral','elevacao frontal':'frontal','face pull':'facePull','encolhimento':'encolh','abdominal':'abSupra','prancha':'prancha','flexao':'flexao','crucifixo':'crucifixo','peck deck':'peck','peck':'peck','cross':'cross','terra':'terra','levantamento terra':'terra','elevacao pelvica':'pelvica','abdutora':'abdutora','adutora':'adutora','cadeira abdutora':'abdutora','cadeira adutora':'adutora'};
+function achar(texto,n=6){
+ const q=palavras(texto);if(!q.length)return [];
+ const ap=APELIDO[q.join(' ')];
+ const notas=Object.keys(X).map((id,ordem)=>{
+  const nm=palavras(X[id].n),bate=q.filter(w=>nm.some(k=>k===w||(w.length>=3&&k.startsWith(w)))).length;
+  return{id,c:bate/q.length,v:bate/q.length*10-(nm.length-Math.min(bate,nm.length))*.3+(S.meus[id]?1:0)-(RAROS.has(id)?.4:0)-ordem/1e5+(id===ap?20:0)};
+ }).filter(o=>o.c>=.6||o.id===ap);
+ return notas.sort((a,b)=>b.v-a.v).slice(0,n).map(o=>o.id);
+}
+function lerLinha(l){
+ const m=l.match(/(\d+)\s*(?:x|×|s[eé]ries?)/i),s=m?Math.min(8,Math.max(1,+m[1])):3;
+ const nome=l.replace(/^\s*(\d+\s*[.)-]|[-•*])\s*/,'').replace(/\d+\s*(x|×|s[eé]ries?)\s*(de\s*)?(\d+(\s*(a|-|\/)\s*\d+)*)?/ig,' ').replace(/\d+([.,]\d+)?\s*(kg|reps?|repeti[çc][õo]es)/ig,' ').replace(/[\s:–-]+$/,'').trim();
+ return{nome,s};
+}
+const rasc=()=>S.montar||(S.montar={ex:[],tipo:'',nao:[]});
+function poeEx(id,s=3){const r=rasc();if(!r.ex.some(e=>e.id===id))r.ex.push({id,s})}
+const tipoAtual=()=>{const r=rasc();return r.tipo||tipoDe(r.ex.map(e=>e.id))};
+function analiseMontar(){
+ const r=rasc(),t=tipoAtual();
+ return analisar(r.ex,[...new Set([...TIPOS[t][1],...r.ex.map(e=>X[e.id].m)])],3);
+}
+function completar(){
+ const t=tipoAtual();rasc().tipo=t; // o tipo não muda enquanto completa
+ for(let i=0;i<14&&rasc().ex.length<14;i++){
+  const l=analiseMontar().find(x=>x.id&&x.st!=='ok'&&TIPOS[t][1].includes(x.m)&&!rasc().ex.some(e=>e.id===x.id));
+  if(!l)break;poeEx(l.id);
+ }
+}
+function sugestoesMontar(q){
+ if(q.trim().length<2)return '';
+ const todas=achar(q,999),p=palavras(q),cheias=todas.filter(id=>{const nm=palavras(X[id].n);return p.every(w=>nm.some(k=>k===w||(w.length>=3&&k.startsWith(w))))});
+ const l=cheias.length?cheias:todas.slice(0,8),ja=new Set(rasc().ex.map(e=>e.id));
+ if(!l.length)return '<small>Não achei. Cole o nome na caixa de baixo para criar.</small>';
+ return `<small>${l.length} opção(ões) no app. Toque para adicionar.</small><div class="stack varias">${l.map(id=>ja.has(id)?`<small>✓ ${esc(X[id].n)} (já está no treino)</small>`:btn('mt-add',id,`+ ${esc(X[id].n)} <small>${MUS[X[id].m]} · ${EQ[X[id].e]}</small>`,'sug')).join('')}</div>`;
+}
+// família = primeiras palavras do nome (supino, elevação lateral…)
+function familia(id){
+ const p=palavras(X[id].n),n=['elevacao','rosca','agachamento','triceps','remada','panturrilha','abdominal'].includes(p[0])&&/lateral|frontal|frances|scott|martelo|testa/.test(p[1]||'')?2:1,k=p.slice(0,n).join(' ');
+ return Object.keys(X).filter(o=>o!==id&&X[o].m===X[id].m&&palavras(X[o].n).slice(0,n).join(' ')===k);
+}
+function telaMontar(){
+ const r=rasc(),ids=r.ex.map(e=>e.id),t=tipoAtual();
+ const entrada=`<section class="card"><h3>1. Seus exercícios</h3><input id="mtq" type="search" placeholder="Digite um exercício, ex.: extensora" autocomplete="off" aria-label="Buscar exercício"><div class="stack" id="mtsug"></div>
+ ${dobra('mt-colar','Colar o treino inteiro','Um exercício por linha',`<textarea id="mttexto" rows="6" placeholder="Agachamento no Smith 4x10&#10;Cadeira extensora 3x12&#10;Mesa flexora 3x12" aria-label="Seu treino"></textarea>${btn('mt-ler','','Ler meu treino','pri')}`,!ids.length)}
+ ${r.nao.map((n,i)=>`<div class="dica">Não reconheci <b>${esc(n)}</b>. Qual músculo ele trabalha?<select id="mtm${i}" aria-label="Músculo de ${esc(n)}">${Object.entries(MUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><div class="g2">${btn('mt-criar',i,'Criar exercício','mini')}${btn('mt-ignorar',i,'Ignorar','mini')}</div></div>`).join('')}</section>`;
+ if(!ids.length)return head('Montar meu treino','Coloque o treino que você já faz. O app mostra os músculos e o que falta.')+entrada;
+ const l=analiseMontar(),falta=l.filter(x=>x.st!=='ok'&&x.st!=='muito'&&TIPOS[t][1].includes(x.m));
+ return head('Montar meu treino','Coloque o treino que você já faz. O app mostra os músculos e o que falta.')+`<div class="cols"><div class="stack">${entrada}
+ <section class="card"><div class="linha"><h3>${r.ex.length} exercício(s)</h3>${btn('mt-limpar','','Limpar','mini')}</div>${r.ex.map((e,i)=>`<div class="pex">${itemEx(e.id)}<div class="passo">${btn('mt-menos',i,'−','ico')}<b>${e.s} séries</b>${btn('mt-mais',i,'+','ico')}${btn('mt-tirar',i,'✕ Tirar','mini')}</div>${familia(e.id).length?dobra('mtv-'+e.id,'⇄ Trocar variação',familia(e.id).length+' opções parecidas','<div class="stack varias">'+familia(e.id).map(o=>btn('mt-var',i+':'+o,esc(X[o].n),'sug')).join('')+'</div>'):''}</div>`).join('')}</section></div>
+ <div class="stack"><section class="card aviso"><h3>Parece um treino de ${TIPOS[t][0]}</h3><small>Se não for, toque no certo:</small>${chips(Object.fromEntries(Object.entries(TIPOS).map(([k,v])=>[k,v[0]])),k=>k===t,'mt-tipo')}
+ <p>${falta.length?'Para ficar completo, falta cuidar de: <b>'+falta.map(x=>MUS[x.m]).join(', ')+'</b>.':'✓ Treino completo para este tipo.'}</p>${falta.some(x=>x.id)?btn('mt-completar','','✨ Completar para mim','pri'):''}</section>
+ <section class="card"><h3>Músculos que ele pega</h3>${corpo([...new Set(ids.flatMap(partes))],[...new Set(ids.flatMap(secundarios))])}${LEGENDA}${l.map(x=>linhaBal(x,id=>btn('mt-add',id,'+ '+esc(X[id].n),'sug'))).join('')}</section>
+ <section class="card"><h3>2. Salvar ou treinar</h3><small>Salve em um dia para repetir toda semana.</small><div class="chips">${split().map((d,i)=>btn('mt-salvar',i,'Dia '+(i+1),'chip')).join('')}</div><button class="pri" data-a="mt-iniciar">▶ Treinar agora</button></section></div></div>`;
+}
+function acaoMontar(a,v){
+ const r=rasc();
+ if(a==='mt-add')poeEx(v);
+ else if(a==='mt-ler'){
+  const linhas=$('#mttexto').value.split(/[\n;]|,(?=\s*[A-Za-zÀ-ú])/).map(lerLinha).filter(x=>x.nome);
+  if(!linhas.length){alert('Escreva pelo menos um exercício.');return}
+  linhas.forEach(x=>{const id=achar(x.nome,1)[0];if(id)poeEx(id,x.s);else if(!r.nao.includes(x.nome))r.nao.push(x.nome)});
+  abertos.delete('mt-colar');
+ }
+ else if(a==='mt-criar'){
+  const n=r.nao[v].slice(0,60),id='meu'+Date.now(),m=$('#mtm'+v).value;
+  S.meus[id]={n,m,e:'M'};X[id]={n,m,e:'M',c:0,p:['Exercício criado por você. Use as anotações para lembrar a execução.']};
+  r.nao.splice(+v,1);poeEx(id);
+ }
+ else if(a==='mt-ignorar')r.nao.splice(+v,1);
+ else if(a==='mt-var'){const[i,id]=v.split(':');if(r.ex.some(e=>e.id===id)){alert('Essa variação já está no treino.');return}r.ex[i].id=id}
+ else if(a==='mt-tirar'){r.ex.splice(+v,1);if(!r.ex.length)r.tipo=''}
+ else if(a==='mt-mais')r.ex[v].s=Math.min(8,r.ex[v].s+1);
+ else if(a==='mt-menos')r.ex[v].s=Math.max(1,r.ex[v].s-1);
+ else if(a==='mt-limpar'){if(!confirm('Limpar o treino que você está montando?'))return;S.montar=null}
+ else if(a==='mt-tipo')r.tipo=v;
+ else if(a==='mt-completar')completar();
+ else if(a==='mt-salvar'){
+  const t=tipoAtual(),d=split()[v];
+  if(d.ex&&d.ex.length&&!confirm('O Dia '+(+v+1)+' já tem treino fixo. Substituir?'))return;
+  editarSplit()[v].n=TIPOS[t][0];salvarFixo(+v,r.ex.map(e=>({id:e.id,tec:S.tec,s:e.s})));
+ }
+ else if(a==='mt-iniciar'){
+  const t=tipoAtual();ger={dia:null,nome:TIPOS[t][0],m:[...TIPOS[t][1]],s:{},t:{}};prev=r.ex.map(e=>e.id);r.ex.forEach(e=>ger.s[e.id]=e.s);iniciar();
+ }
+}
+V.montar=telaMontar;
+document.addEventListener('input',ev=>{if(ev.target.id==='mtq')$('#mtsug').innerHTML=sugestoesMontar(ev.target.value)});
+document.addEventListener('keydown',ev=>{if(ev.target.id==='mtq'&&ev.key==='Enter'){const id=achar(ev.target.value,1)[0];if(id){poeEx(id);save();render();$('#mtq').focus()}}});
 
 /* ===== Conta e nuvem (Firebase) ===== */
 const FB={apiKey:"AIzaSyDIO55YRJNBz5513cVov6cXyLOM5uiB8cE",authDomain:"meu-treino-6b5ee.firebaseapp.com",projectId:"meu-treino-6b5ee",storageBucket:"meu-treino-6b5ee.firebasestorage.app",messagingSenderId:"658784412242",appId:"1:658784412242:web:2c5631e66b817dbf3d358b"};
