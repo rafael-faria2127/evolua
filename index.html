@@ -115,7 +115,7 @@ body.andamento main{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 <nav id="nav" aria-label="Menu"></nav>
 <script>
 "use strict";
-const MUS={peito:'Peito',costas:'Costas',trap:'Trapézio',ombro:'Ombro',biceps:'Bíceps',triceps:'Tríceps',ante:'Antebraço',abdomen:'Abdômen',lombar:'Lombar',quadri:'Quadríceps',posterior:'Posterior',gluteo:'Glúteos',adutor:'Adutores e abdutores',pant:'Panturrilha'};
+const MUS={peito:'Peito',costas:'Costas',trap:'Trapézio',pescoco:'Pescoço',ombro:'Ombro',biceps:'Bíceps',triceps:'Tríceps',ante:'Antebraço',abdomen:'Abdômen',lombar:'Lombar',quadri:'Quadríceps',posterior:'Posterior',gluteo:'Glúteos',adutor:'Adutores e abdutores',pant:'Panturrilha'};
 const EQ={H:'Halter',B:'Barra',P:'Polia',M:'Máquina',C:'Peso do corpo'};
 // id|nome|músculo|aparelho|composto|como fazer (passos separados por ;)
 const LISTA=`
@@ -247,8 +247,8 @@ const TEC={
 };
 const PADRAO={
  1:[['Corpo todo',['quadri','peito','costas','ombro','posterior','abdomen']]],
- 2:[['Superior',['peito','costas','ombro','biceps','triceps']],['Inferior e abdômen',['quadri','posterior','gluteo','pant','abdomen']]],
- 3:[['Costas e bíceps',['costas','biceps','pant','abdomen']],['Peito, tríceps e ombro',['peito','triceps','ombro']],['Pernas completas',['quadri','posterior','gluteo','pant']]],
+ 2:[['Superior',['peito','costas','ombro','trap','biceps','triceps']],['Inferior e abdômen',['quadri','posterior','gluteo','pant','abdomen']]],
+ 3:[['Costas e bíceps',['costas','biceps','pant','abdomen']],['Peito, tríceps, ombro e trapézio',['peito','triceps','ombro','trap']],['Pernas completas',['quadri','posterior','gluteo','pant']]],
  4:[['Costas e bíceps',['costas','biceps','pant','abdomen']],['Peito, tríceps e ombro',['peito','triceps','ombro']],['Pernas completas',['quadri','posterior','gluteo','pant']],['Ombro e abdômen',['ombro','trap','abdomen']]],
  5:[['Peito e tríceps',['peito','triceps']],['Costas e bíceps',['costas','biceps']],['Pernas',['quadri','posterior','pant']],['Ombro e abdômen',['ombro','trap','abdomen']],['Braços e antebraço',['biceps','triceps','ante']]],
  6:[['Peito e tríceps',['peito','triceps']],['Costas e bíceps',['costas','biceps','ante']],['Quadríceps e panturrilha',['quadri','adutor','pant']],['Ombro e abdômen',['ombro','trap','abdomen']],['Braços e antebraço',['biceps','triceps','ante']],['Posterior e glúteos',['posterior','gluteo','lombar','pant']]]
@@ -303,6 +303,15 @@ encolhInc|Encolhimento no banco inclinado|trap|H|0|trap|Peito no banco;Suba os o
 remAltaBarra|Remada alta com barra|trap|B|1|trap|Pegada um pouco aberta;Cotovelos até a altura dos ombros;Pare se o ombro doer
 encolhBarraAtras|Encolhimento com barra atrás|trap|B|0|trap|Barra atrás das coxas;Suba os ombros;Desça alongando
 encolhMaqPe|Encolhimento na máquina|trap|M|0|trap|Braços retos;Suba os ombros;Sem girar
+elevY|Elevação em Y no banco inclinado|trap|H|0|trMI|Peito apoiado no banco inclinado;Suba os braços formando um Y, polegares para cima;Use peso bem leve
+rotExt|Rotação externa na polia|ombro|P|0|mang|Cotovelo colado ao corpo, dobrado a 90 graus;Gire o antebraço para fora;Carga leve, sem dar tranco
+rotInt|Rotação interna na polia|ombro|P|0|mang|Cotovelo colado ao corpo;Gire o antebraço para dentro;Carga leve e movimento lento
+rotExtDeit|Rotação externa deitado de lado|ombro|H|0|mang|Deite de lado, cotovelo na cintura;Gire o halter para cima;Peso bem leve
+flexEscap|Flexão escapular (serrátil)|peito|C|0|serr|Posição de flexão, braços retos;Deixe o peito descer só afastando menos as escápulas;Empurre o chão afastando as escápulas
+socoPolia|Soco à frente na polia (serrátil)|peito|P|0|serr|De costas para a polia;Braço reto à frente;Leve o ombro para a frente sem dobrar o cotovelo
+pescFlex|Flexão de pescoço com anilha|pescoco|B|0|pesc|Deitado de costas com a cabeça fora do banco;Anilha leve na testa, sobre uma toalha;Leve o queixo ao peito devagar
+pescExt|Extensão de pescoço com anilha|pescoco|B|0|pesc|Deitado de bruços com a cabeça fora do banco;Anilha leve atrás da cabeça, sobre uma toalha;Suba devagar, sem forçar
+pescIso|Pescoço isométrico com as mãos|pescoco|C|0|pesc|Empurre a cabeça contra a mão sem mover;Segure 10 segundos;Repita na frente, atrás e nos lados
 arnold|Desenvolvimento Arnold|ombro|H|1|oAnt|Comece com as palmas para você;Gire enquanto sobe;Volte girando
 desenvSmith|Desenvolvimento no Smith|ombro|M|1|oAnt|Banco a 90 graus;Barra à frente do rosto;Suba sem arquear
 desenvUni|Desenvolvimento unilateral com halter|ombro|H|1|oAnt|Em pé, abdômen firme;Suba um braço;Sem inclinar o tronco
@@ -495,7 +504,7 @@ function opcoes(m){
   .map(id=>({id,k:(X[id].c?0:2)+(ja.has(id)?.8:0)+(X[id].e==='C'&&!['abdomen','lombar','costas','triceps'].includes(m)?1.5:0)+(id==='remElast'?2:0)+(RAROS.has(id)?1.2:0)+Math.random()*1.4}))
   .sort((a,b)=>a.k-b.k).map(o=>o.id);
 }
-const ORDEM=['quadri','costas','peito','posterior','gluteo','lombar','ombro','trap','biceps','triceps','adutor','ante','pant','abdomen'];
+const ORDEM=['quadri','costas','peito','posterior','gluteo','lombar','ombro','trap','biceps','triceps','adutor','ante','pant','abdomen','pescoco'];
 function porPorcao(m,l){
  const falta=new Set(EXIGE[m]||[]),ini=[],resto=[...l];
  while(falta.size){
@@ -542,7 +551,7 @@ function salvarFixo(dia,lista){
  alert('Treino fixo salvo no Dia '+(dia+1)+'.');
 }
 const volumePlano=()=>{const v={};split().forEach(d=>(d.ex||[]).forEach(e=>{const m=X[e.id].m;v[m]=(v[m]||0)+e.s}));return v};
-const PEQ=['ante','lombar','adutor','trap','gluteo'];
+const PEQ=['pescoco','ante','lombar','adutor','trap','gluteo'];
 function avisos(){
  const a=[],sp=split(),agora=Date.now(),dias=d=>Math.floor((agora-new Date(d+'T00:00'))/864e5);
  const velhos=sp.filter(d=>d.ex&&d.ex.length&&d.desde&&dias(d.desde)>=S.semanas*7);
@@ -577,7 +586,7 @@ const segISO=()=>iso(segunda());
 const curtaAtiva=()=>S.curta&&S.curta.seg===segISO()?S.curta:null;
 function pendentes(){const f=new Set(S.hist.filter(h=>new Date(h.d+'T12:00')>=segunda()&&h.dias===S.dias&&h.dia!=null).map(h=>h.dia));return split().map((_,i)=>i).filter(i=>!f.has(i))}
 const restantes=()=>7-((new Date().getDay()+6)%7)-(S.hist.some(h=>h.d===hoje())?1:0);
-const SUP=['peito','costas','ombro','biceps','triceps','trap','ante'];
+const SUP=['peito','costas','ombro','biceps','triceps','trap','ante','pescoco'];
 function montarCurta(n){
  const sp=split(),musc=ORDEM.filter(m=>pendentes().some(i=>sp[i].m.includes(m)));
  if(!musc.length){alert('Você já fez todos os treinos desta semana.');return}
@@ -594,7 +603,7 @@ function montarCurta(n){
   const pool={};ms.forEach(m=>{const f=fixos.filter(e=>X[e.id].m===m).sort((a,b)=>X[b.id].c-X[a.id].c);
    const l=[...f,...opcoes(m).map(id=>({id,tec:S.tec,s:cfg(id,S.tec).s}))];pool[m]=l.filter((e,i)=>l.findIndex(y=>y.id===e.id)===i)});
   const t=e=>custo(e.id,e.tec)/cfg(e.id,e.tec).s*e.s,ex=[],fora=[];let seg=0;
-  const G=['costas','peito','quadri','posterior','ombro'],menor=['trap','ante','adutor','lombar'];
+  const G=['costas','peito','quadri','posterior','ombro'],menor=['trap','ante','adutor','lombar','pescoco'];
   const passo=(m,v)=>{
    const usados=ex.filter(a=>X[a.id].m===m).map(a=>X[a.id].n.split(' ')[0]);
    const e=pool[m].find(c=>!ex.some(a=>a.id===c.id)&&!usados.includes(X[c.id].n.split(' ')[0]));if(!e)return;
@@ -692,10 +701,10 @@ function calendario(){
  return `<section class="card"><div class="linha">${btn('mes',-1,'‹','ico')}<h3>${d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</h3>${btn('mes',1,'›','ico')}</div><div class="cal">${c}</div><small>Verde: musculação (${qt} ${qt===1?'dia':'dias'}). Ponto: cardio (${qc} ${qc===1?'dia':'dias'}).</small></section>`;
 }
 // ---------- parte do músculo ----------
-const PT={pSup:'Peito superior',pMed:'Peito médio',pInf:'Peito inferior',dorsal:'Dorsal (largura)',meio:'Meio das costas (espessura)',lombar:'Lombar',trSup:'Trapézio superior',trMI:'Trapézio médio e inferior',oAnt:'Ombro, cabeça frontal',oLat:'Ombro, cabeça média',oPost:'Ombro, cabeça posterior',bLonga:'Bíceps, cabeça longa (de fora)',bCurta:'Bíceps, cabeça curta (de dentro)',braq:'Braquial',tLongo:'Tríceps, cabeça longa',tLat:'Tríceps, cabeça lateral',tMed:'Tríceps, cabeça medial',flex:'Flexores do antebraço (palma)',ext:'Extensores do antebraço (dorso)',brr:'Braquiorradial',abRet:'Reto abdominal (a barriga toda)',obliq:'Oblíquos (lateral)',transv:'Transverso (estabilidade)',rf:'Reto femoral (meio da coxa)',vl:'Vasto lateral (fora)',vm:'Vasto medial (perto do joelho)',isq:'Posterior, cabeças longas',bfc:'Bíceps femoral, cabeça curta',gMax:'Glúteo máximo',gMed:'Glúteo médio',adut:'Adutores (parte de dentro)',gastro:'Gastrocnêmio (panturrilha alta)',soleo:'Sóleo (panturrilha baixa)',tib:'Tibial (canela)'};
+const PT={pSup:'Peito superior',pMed:'Peito médio',pInf:'Peito inferior',dorsal:'Dorsal (largura)',meio:'Meio das costas (espessura)',lombar:'Lombar',trSup:'Trapézio superior',trMI:'Trapézio médio e inferior',oAnt:'Ombro, cabeça frontal',oLat:'Ombro, cabeça média',oPost:'Ombro, cabeça posterior',bLonga:'Bíceps, cabeça longa (de fora)',bCurta:'Bíceps, cabeça curta (de dentro)',braq:'Braquial',tLongo:'Tríceps, cabeça longa',tLat:'Tríceps, cabeça lateral',tMed:'Tríceps, cabeça medial',flex:'Flexores do antebraço (palma)',ext:'Extensores do antebraço (dorso)',brr:'Braquiorradial',abRet:'Reto abdominal (a barriga toda)',obliq:'Oblíquos (lateral)',transv:'Transverso (estabilidade)',rf:'Reto femoral (meio da coxa)',vl:'Vasto lateral (fora)',vm:'Vasto medial (perto do joelho)',isq:'Posterior, cabeças longas',bfc:'Bíceps femoral, cabeça curta',gMax:'Glúteo máximo',gMed:'Glúteo médio',adut:'Adutores (parte de dentro)',gastro:'Gastrocnêmio (panturrilha alta)',soleo:'Sóleo (panturrilha baixa)',serr:'Serrátil (lateral das costelas)',mang:'Manguito rotador (protege o ombro)',pesc:'Pescoço',tib:'Tibial (canela)'};
 /* porções de cada músculo; as de EXIGE geram aviso quando ficam de fora */
-const PORC={peito:['pSup','pMed','pInf'],costas:['dorsal','meio'],trap:['trSup','trMI'],ombro:['oAnt','oLat','oPost'],biceps:['bLonga','bCurta','braq'],triceps:['tLongo','tLat','tMed'],ante:['flex','ext','brr'],abdomen:['abRet','obliq','transv'],lombar:['lombar'],quadri:['rf','vl','vm'],posterior:['isq','bfc'],gluteo:['gMax','gMed'],adutor:['adut','gMed'],pant:['gastro','soleo']};
-const BASEP={peito:'pMed',costas:'dorsal',trap:'trap',ombro:'oAnt',biceps:'biceps',triceps:'tLat',ante:'anteb',abdomen:'abRet',lombar:'lombar',quadri:'quad',posterior:'post',gluteo:'glut',adutor:'abdut',pant:'gastro'};
+const PORC={peito:['pSup','pMed','pInf','serr'],costas:['dorsal','meio'],trap:['trSup','trMI'],ombro:['oAnt','oLat','oPost','mang'],pescoco:['pesc'],biceps:['bLonga','bCurta','braq'],triceps:['tLongo','tLat','tMed'],ante:['flex','ext','brr'],abdomen:['abRet','obliq','transv'],lombar:['lombar'],quadri:['rf','vl','vm'],posterior:['isq','bfc'],gluteo:['gMax','gMed'],adutor:['adut','gMed'],pant:['gastro','soleo','tib']};
+const BASEP={peito:'pMed',costas:'dorsal',trap:'trap',ombro:'oAnt',pescoco:'pesc',biceps:'biceps',triceps:'tLat',ante:'anteb',abdomen:'abRet',lombar:'lombar',quadri:'quad',posterior:'post',gluteo:'glut',adutor:'abdut',pant:'gastro'};
 const em=(l,id)=>l.split(' ').includes(id);
 function alvo(id){
  const x=X[id],b=ESP[id]||BASEP[x.m];let f=[b],a=[];
@@ -703,7 +712,7 @@ function alvo(id){
   case 'peito':if(x.c)a=['oAnt','tLat','tMed'];break;
   case 'costas':
    if(b==='meio')a=['dorsal','trMI','oPost','bCurta'];else if(!/pull(down|over)/i.test(id))a=['meio','bCurta','bLonga','braq'];break;
-  case 'trap':if(id==='encolhInc'){f=['trMI'];a=['trSup']}else{f=['trSup'];a=id==='remAltaBarra'?['oLat','trMI']:[]}break;
+  case 'trap':if(id==='encolhInc'||id==='elevY'){f=['trMI'];a=id==='elevY'?['oPost']:['trSup']}else{f=['trSup'];a=id==='remAltaBarra'?['oLat','trMI']:[]}break;
   case 'ombro':
    if(x.c&&b==='oAnt')a=['oLat','tLat','tLongo'];
    else if(b==='oPost')a=['trMI','meio'];
@@ -770,14 +779,28 @@ function corpo(a,b=[]){
  const e=(k,x,y,rx,ry,m=100)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c(k)}"/><ellipse cx="${m-x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c(k)}"/>`;
  const r=(k,x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="${c(k)}"/>`;
  const sil='<g fill="#222936"><circle cx="50" cy="15" r="10"/><path d="M42 25h16l14 7q10 3 11 20l5 52-9 3-10-44-4 7-1 40 2 20-3 36-2 42H52l-2-90-2 90H39l-2-42-3-36 2-20-1-40-4-7-10 44-9-3 5-52q1-17 11-20l14-7z"/></g>';
- const frente=sil+r('pSup',36,35,13.5,7)+r('pSup',50.5,35,13.5,7)+r('pMed',36,43,13.5,8)+r('pMed',50.5,43,13.5,8)+r('pInf',38,52,11.5,5)+r('pInf',50.5,52,11.5,5)+e('oAnt',31.5,39,4,7)+e('oLat',25,40,3.5,8)+e('bLonga',21,58,2.6,11)+e('bCurta',26,58,2.4,10)+e('braq',19.5,70,2.6,5)+e('brr',15,82,2.3,8)+e('flex',19,89,2.8,11)+r('abRet',43.5,60,6,9)+r('abRet',50.5,60,6,9)+r('abRet',43.5,71,6,9)+r('abRet',50.5,71,6,9)+r('abRet',43.5,82,6,14)+r('abRet',50.5,82,6,14)+r('transv',42,98,16,4)+e('obliq',38.5,79,3,15)+e('gMed',36,110,2.5,8)+e('vl',38,134,2.8,21)+e('rf',43,130,2.8,21)+e('vm',45,153,2.8,8)+e('adut',47.5,122,2.2,15)+e('tib',40,183,2.3,13)+e('gastro',45,177,2.3,11);
- const costas=sil+`<path d="M50 26L66 36 55 43 45 43 34 36z" fill="${c('trSup')}"/><path d="M45 44L55 44 50 66z" fill="${c('trMI')}"/><path d="M35 49L43 49 48 80 40 76z" fill="${c('dorsal')}"/><path d="M65 49L57 49 52 80 60 76z" fill="${c('dorsal')}"/>`+r('meio',41.5,46,4.5,16)+r('meio',54,46,4.5,16)+e('oPost',30,40,5,7)+e('tLongo',27.5,57,2.6,11)+e('tLat',22,54,2.6,10)+e('tMed',23.5,68,2.4,5)+e('ext',17,87,3.6,12)+r('lombar',43,82,6,17)+r('lombar',51,82,6,17)+e('gMed',39,103,5,4.5)+e('gMax',43,115,6.5,8.5)+e('isq',44,141,3.6,19)+e('bfc',37.8,149,2.2,11)+e('gastro',42,174,5,11)+e('soleo',42,192,3.5,9);
+ const frente=sil+r('pSup',36,35,13.5,7)+r('pSup',50.5,35,13.5,7)+r('pMed',36,43,13.5,8)+r('pMed',50.5,43,13.5,8)+r('pInf',38,52,11.5,5)+r('pInf',50.5,52,11.5,5)+r('pesc',44.5,24,11,6)+e('serr',35.5,62,3,6)+e('oAnt',31.5,39,4,7)+e('oLat',25,40,3.5,8)+e('bLonga',21,58,2.6,11)+e('bCurta',26,58,2.4,10)+e('braq',19.5,70,2.6,5)+e('brr',15,82,2.3,8)+e('flex',19,89,2.8,11)+r('abRet',43.5,60,6,9)+r('abRet',50.5,60,6,9)+r('abRet',43.5,71,6,9)+r('abRet',50.5,71,6,9)+r('abRet',43.5,82,6,14)+r('abRet',50.5,82,6,14)+r('transv',42,98,16,4)+e('obliq',38.5,79,3,15)+e('gMed',36,110,2.5,8)+e('vl',38,134,2.8,21)+e('rf',43,130,2.8,21)+e('vm',45,153,2.8,8)+e('adut',47.5,122,2.2,15)+e('tib',40,183,2.3,13)+e('gastro',45,177,2.3,11);
+ const costas=sil+`<path d="M50 26L66 36 55 43 45 43 34 36z" fill="${c('trSup')}"/><path d="M45 44L55 44 50 66z" fill="${c('trMI')}"/><path d="M35 49L43 49 48 80 40 76z" fill="${c('dorsal')}"/><path d="M65 49L57 49 52 80 60 76z" fill="${c('dorsal')}"/>`+r('meio',41.5,46,4.5,16)+r('meio',54,46,4.5,16)+r('pesc',45,23,10,5)+e('oPost',30,40,5,7)+e('mang',36,49,3.5,4.5)+e('tLongo',27.5,57,2.6,11)+e('tLat',22,54,2.6,10)+e('tMed',23.5,68,2.4,5)+e('ext',17,87,3.6,12)+r('lombar',43,82,6,17)+r('lombar',51,82,6,17)+e('gMed',39,103,5,4.5)+e('gMax',43,115,6.5,8.5)+e('isq',44,141,3.6,19)+e('bfc',37.8,149,2.2,11)+e('gastro',42,174,5,11)+e('soleo',42,192,3.5,9);
  return `<svg class="corpo" viewBox="0 0 200 220" role="img" aria-label="Músculo trabalhado: ${a.map(k=>PT[k]).join(', ')}">${frente}<g transform="translate(100)">${costas}</g><g fill="#98A3B3" font-size="10" text-anchor="middle"><text x="50" y="217">Frente</text><text x="150" y="217">Costas</text></g></svg>`;
 }
 const corpoEx=id=>corpo(partes(id),secundarios(id));
+// ---------- todos os músculos ----------
+function cardTodos(){
+ const sp=split(),fora=[];
+ const li=Object.entries(MUS).map(([k,n])=>{const d=sp.map((x,i)=>x.m.includes(k)?i+1:0).filter(Boolean);if(!d.length)fora.push(k);
+  return `<div class="linha"><span>${d.length?'✓':'✗'} ${n}</span>${d.length?`<small>Dia ${d.join(', ')}</small>`:btn('incluir',k,'+ Incluir','mini')}</div>`}).join('');
+ return `<p><small>${fora.length?fora.length+' fora da sua semana. Toque em + Incluir para colocar.':'Todos estão na sua semana.'}</small></p><section class="card">${li}</section>`;
+}
+function incluirMusculo(m){
+ const sp=editarSplit(),perto={trap:'ombro',pescoco:'ombro',ante:'biceps',lombar:'posterior',gluteo:'posterior',adutor:'quadri',pant:'quadri',abdomen:'ombro'}[m];
+ const c=sp.filter(d=>d.m.includes(perto)),d=[...(c.length?c:sp)].sort((a,b)=>a.m.length-b.m.length)[0];
+ d.m.push(m);
+ if(d.ex&&d.ex.length){const id=sugerir(m,null,d.ex.map(e=>e.id));if(id)d.ex.push({id,tec:S.tec,s:3})}
+ alert(MUS[m]+' incluído no dia '+(sp.indexOf(d)+1)+' ('+d.n+').');
+}
 // ---------- equilíbrio ----------
-const OPC=['trap','ante','lombar','adutor','gluteo'];
-const EXIGE={peito:['pSup','pMed'],costas:['dorsal','meio'],ombro:['oAnt','oLat','oPost'],biceps:['bLonga','bCurta'],triceps:['tLongo','tLat'],ante:['flex','ext'],abdomen:['abRet','obliq'],quadri:['rf','vl'],posterior:['isq','bfc'],pant:['gastro','soleo']};
+const OPC=['pescoco','ante','lombar','adutor','gluteo'];
+const EXIGE={peito:['pSup','pMed'],costas:['dorsal','meio'],ombro:['oAnt','oLat','oPost'],biceps:['bLonga','bCurta'],triceps:['tLongo','tLat'],ante:['flex','ext'],abdomen:['abRet','obliq'],trap:['trSup','trMI'],quadri:['rf','vl'],posterior:['isq','bfc'],pant:['gastro','soleo']};
 const sugerir=(m,parte,fora)=>opcoes(m).filter(id=>!fora.includes(id)&&(!parte||partes(id).includes(parte))).sort((a,b)=>X[b].c-X[a].c)[0];
 // sugestões estáveis: não mudam a cada toque
 const memo={};
@@ -1025,6 +1048,7 @@ plano(){
  return head('Meu plano','Escolha os dias, mude a ordem com ↑ ↓ e toque nos músculos para personalizar.')+
  `<section class="card"><h3>Dias de treino por semana</h3>${chips(DIAS,v=>v==S.dias,'dias')}</section>
  <div class="grade">${split().map((d,i)=>`<section class="card"><div class="linha"><h3>Dia ${i+1}</h3><div class="acoes">${i?btn('dsobe',i,'↑','ico'):''}${i<S.dias-1?btn('ddesce',i,'↓','ico'):''}${btn('abrir',i,'Treinar','mini')}</div></div><input data-nome="${i}" value="${esc(d.n)}" aria-label="Nome do dia ${i+1}">${d.ex&&d.ex.length?`<div class="fixo"><b>Treino fixo desde ${data(d.desde)}</b>${d.ex.map(e=>`<div class="linha"><span>${esc(X[e.id].n)}</span><small>${e.s} séries</small></div>`).join('')}<div class="g2">${btn('abrir',i,'Editar')}${btn('apagarfixo',i,'Apagar fixo')}</div></div>`:''}${dobra('mus'+i,'Músculos do dia',d.m.map(m=>MUS[m]).join(', '),'<div class="chips">'+Object.entries(MUS).map(([k,n])=>btn('pm',i+':'+k,n,'chip',d.m.includes(k))).join('')+'</div>')}</section>`).join('')}</div>
+ ${dobra('todos','Todos os músculos','Veja quais estão na sua semana',cardTodos())}
  ${dobra('prontos','Treinos prontos','8 programas com técnicas estudadas',cardProg())}
  ${dobra('equil','Equilíbrio e volume','Veja se falta ou sobra algum músculo',`<div class="stack">${Object.keys(volumePlano()).length?`<section class="card"><b>Séries por semana no plano fixo</b>${Object.entries(volumePlano()).sort((a,b)=>b[1]-a[1]).map(([m,n])=>`<div><div class="linha"><span>${MUS[m]}</span><b>${n}</b></div>${barra(n/20*100)}</div>`).join('')}</section>`:''}${balancoSemana()}</div>`)}
  ${dobra('troca','Aviso para trocar o treino','A cada '+S.semanas+' semanas',`<section class="card">${chips({6:'6 semanas',8:'8 semanas',10:'10 semanas',12:'12 semanas'},v=>v==S.semanas,'semanas')}</section>`)}
@@ -1165,6 +1189,7 @@ document.addEventListener('click',ev=>{
   // o histórico acompanha o treino que mudou de posição
   [...S.hist,S.cur,ger].forEach(h=>{if(h&&(h.dias===S.dias||h===ger)){if(h.dia===i)h.dia=j;else if(h.dia===j)h.dia=i}});
  }
+ else if(a==='incluir')incluirMusculo(v);
  else if(a==='pm'){const[i,m]=v.split(':'),d=editarSplit()[i];d.m=d.m.includes(m)?d.m.filter(x=>x!==m):[...d.m,m]}
  else if(a==='padrao'){if(!confirm('Apagar sua divisão personalizada?'))return;delete S.splits[S.dias]}
  else if(a==='fm')filtro.m=v;
