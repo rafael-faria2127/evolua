@@ -41,6 +41,7 @@ button:hover,.btn:hover{border-color:var(--ac)}button:disabled{opacity:.4;cursor
 .mini-corpo{border:0;padding:0;flex:none;width:58px}.mini-corpo .corpo{width:58px}
 .onde{border:0;padding:0;flex-direction:column;font-size:12px;color:var(--mut)}.onde .corpo{width:150px}
 .bal{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:8px}.bal.ok small{color:var(--mut)}.bal.falta b,.bal.pouco b,.bal.muito b{color:#FFCF5C}.sug{min-height:40px;font-size:13px;text-align:left;justify-content:flex-start}
+details{border-top:1px solid var(--line);padding-top:8px}summary{cursor:pointer;font-weight:700;min-height:36px}details p{margin:8px 0}details button{width:100%}
 .fixo{display:flex;flex-direction:column;gap:6px;font-size:13px}.ico{width:44px;min-height:44px;padding:0;flex:none;font-size:17px}
 input,select,textarea{width:100%;min-width:0;min-height:46px;border-radius:12px;border:1px solid #394253;background:var(--bg);color:var(--tx);font:500 16px system-ui,sans-serif;padding:0 12px}
 textarea{padding:10px 12px;resize:vertical}input::placeholder{color:#697488;font-size:13px}
@@ -250,6 +251,184 @@ function migrar(o){
  Object.values(s.splits||{}).forEach(sp=>sp.forEach(d=>{if(d.ex)d.ex=d.ex.filter(e=>X[e.id]&&TEC[e.tec]).map(e=>({id:e.id,tec:e.tec,s:Math.min(8,Math.max(1,+e.s||3))}))}));
  s.v=2;return s;
 }
+const ESP={supIncl:'pSup',supInclBarra:'pSup',crossBaixo:'pSup',flexaoIncl:'pSup',cross:'pInf',remCurvada:'meio',remT:'meio',remMaq:'meio',remPolia:'meio',remElast:'meio',remHalter:'dorsal',lateral:'oLat',lateralPolia:'oLat',lateralMaq:'oLat',lateralMoch:'oLat',invertido:'oPost',facePull:'oPost',invMaq:'oPost',martelo:'braq',frances:'tLongo',francesPolia:'tLongo',testa:'tLongo',lenhador:'obliq',abHalter:'obliq',pranchaLat:'obliq',bicicleta:'obliq',adutora:'adut',pant:'soleo'};
+// ---------- exercícios extras ----------
+const EXTRAS=`
+supDecl|Supino declinado com halteres|peito|H|1|pInf|Banco declinado;Desça na parte baixa do peito;Empurre controlando
+supDeclBarra|Supino declinado com barra|peito|B|1|pInf|Pés presos;Barra na parte baixa do peito;Use ajuda ou travas
+supSmith|Supino reto no Smith|peito|M|1|pMed|Barra na linha do peito;Escápulas apoiadas;Desça controlando
+supInclSmith|Supino inclinado no Smith|peito|M|1|pSup|Banco a 30 graus;Barra na parte alta do peito;Suba sem travar com força
+supInclMaq|Supino inclinado na máquina|peito|M|1|pSup|Ajuste o assento;Empurre para cima e à frente;Alongue na volta
+supDeclMaq|Supino declinado na máquina|peito|M|1|pInf|Peito aberto;Empurre para baixo e à frente;Volte devagar
+crucIncl|Crucifixo inclinado com halteres|peito|H|0|pSup|Banco a 30 graus;Abra em arco;Alongue sem forçar o ombro
+crossUni|Cross unilateral na polia|peito|P|0|pMed|Um braço por vez;Leve a mão ao centro do peito;Tronco parado
+supPolia|Supino na polia|peito|P|1|pMed|Banco entre as polias;Empurre juntando as mãos;Alongue na volta
+pullover|Pullover com halter|peito|H|0|pMed|Deitado, halter acima do peito;Desça atrás da cabeça;Volte sem dobrar demais os cotovelos
+paralPeito|Paralelas com foco no peito|peito|C|1|pInf|Tronco inclinado à frente;Cotovelos um pouco abertos;Desça até alongar o peito
+flexaoDecl|Flexão com mãos elevadas|peito|C|1|pInf|Mãos em um banco;Corpo reto;Peito até o banco
+flexaoAberta|Flexão aberta|peito|C|1|pMed|Mãos bem afastadas;Corpo reto;Desça com controle
+puxSupinada|Puxada alta supinada|costas|P|1|dorsal|Palmas para você;Cotovelos à frente do corpo;Puxe até o peito
+puxNeutra|Puxada alta pegada neutra|costas|P|1|dorsal|Palmas frente a frente;Desça os ombros primeiro;Alongue no alto
+puxUni|Puxada unilateral na polia|costas|P|1|dorsal|Meio ajoelhado;Cotovelo até o quadril;Alongue bem em cima
+remAlta|Remada aberta na polia|costas|P|1|meio|Barra larga;Puxe em direção ao peito;Cotovelos abertos
+remPoliaUni|Remada unilateral na polia|costas|P|1|dorsal|Puxe junto ao corpo;Sem girar demais;Alongue à frente
+remSupinada|Remada curvada supinada|costas|B|1|dorsal|Palmas para a frente;Puxe até o umbigo;Coluna reta
+remPendlay|Remada Pendlay|costas|B|1|meio|Barra parte do chão a cada repetição;Tronco paralelo;Puxe explosivo e desça controlando
+remIncl|Remada no banco inclinado com halteres|costas|H|1|meio|Peito apoiado no banco;Puxe os cotovelos para trás;Junte as escápulas
+remDoisHalt|Remada curvada com halteres|costas|H|1|meio|Tronco inclinado;Puxe os dois juntos;Sem balançar
+remSerrote|Remada com peito apoiado na máquina|costas|M|1|meio|Peito no apoio;Puxe até o tronco;Volte alongando
+remSmith|Remada no Smith|costas|M|1|meio|Tronco inclinado;Barra até o abdômen;Desça devagar
+fixaNeutra|Barra fixa pegada neutra|costas|C|1|dorsal|Palmas frente a frente;Peito para a barra;Desça até estender
+fixaAssist|Barra fixa assistida (graviton)|costas|M|1|dorsal|Escolha o apoio;Suba até o queixo passar;Desça devagar
+pulloverPolia|Pullover na polia com corda|costas|P|0|dorsal|Tronco inclinado;Braços quase retos;Leve as mãos às coxas
+pulloverMaq|Pullover na máquina|costas|M|0|dorsal|Cotovelos nos apoios;Puxe até o tronco;Alongue no alto
+encolhInc|Encolhimento no banco inclinado|trap|H|0|trap|Peito no banco;Suba os ombros para trás;Segure um instante
+remAltaBarra|Remada alta com barra|trap|B|1|trap|Pegada um pouco aberta;Cotovelos até a altura dos ombros;Pare se o ombro doer
+encolhBarraAtras|Encolhimento com barra atrás|trap|B|0|trap|Barra atrás das coxas;Suba os ombros;Desça alongando
+encolhMaqPe|Encolhimento na máquina|trap|M|0|trap|Braços retos;Suba os ombros;Sem girar
+arnold|Desenvolvimento Arnold|ombro|H|1|oAnt|Comece com as palmas para você;Gire enquanto sobe;Volte girando
+desenvSmith|Desenvolvimento no Smith|ombro|M|1|oAnt|Banco a 90 graus;Barra à frente do rosto;Suba sem arquear
+desenvUni|Desenvolvimento unilateral com halter|ombro|H|1|oAnt|Em pé, abdômen firme;Suba um braço;Sem inclinar o tronco
+lateralSent|Elevação lateral sentado|ombro|H|0|oLat|Sentado, sem embalo;Suba até os ombros;Desça devagar
+lateralIncl|Elevação lateral no banco inclinado|ombro|H|0|oLat|Deitado de lado no banco;Suba o halter;Alongue embaixo
+lateralAtras|Elevação lateral na polia por trás|ombro|P|0|oLat|Cabo passa atrás do corpo;Suba até o ombro;Volte alongando
+frontalBarra|Elevação frontal com barra|ombro|B|0|oAnt|Braços quase retos;Suba até os olhos;Sem balançar
+frontalIncl|Elevação frontal no banco inclinado|ombro|H|0|oAnt|Peito no banco;Suba à frente;Desça devagar
+invPolia|Crucifixo invertido na polia cruzada|ombro|P|0|oPost|Cabos cruzados;Abra os braços;Sem puxar com as costas
+invInclinado|Crucifixo invertido no banco inclinado|ombro|H|0|oPost|Peito no banco;Abra em arco;Cotovelos levemente dobrados
+remPost|Remada alta aberta para posterior|ombro|H|1|oPost|Cotovelos abertos a 90 graus;Puxe no banco inclinado;Desça controlando
+roscaInclAlt|Rosca alternada no banco 45°|biceps|H|0|biceps|Braços atrás do tronco;Gire a palma ao subir;Alongue embaixo
+roscaConc|Rosca concentrada|biceps|H|0|biceps|Cotovelo na coxa;Suba sem mexer o ombro;Desça devagar
+roscaAlt|Rosca alternada em pé|biceps|H|0|biceps|Cotovelos junto do corpo;Gire a palma;Um braço por vez
+roscaScottH|Rosca Scott com halter|biceps|H|0|biceps|Braço apoiado;Não solte no final;Aperte no alto
+roscaAranha|Rosca aranha|biceps|H|0|biceps|Peito no banco inclinado;Braços na vertical;Suba sem balançar
+roscaZottman|Rosca Zottman|biceps|H|0|braq|Suba com palmas para cima;Gire no alto;Desça com palmas para baixo
+martCorda|Rosca martelo na polia com corda|biceps|P|0|braq|Polia baixa;Cotovelos parados;Abra a corda no alto
+roscaBayesian|Rosca bayesian com as duas mãos|biceps|P|0|biceps|De costas entre as polias;Braços atrás do corpo;Dobre os cotovelos
+roscaAlta|Rosca na polia alta (duplo bíceps)|biceps|P|0|biceps|Braços abertos na altura dos ombros;Feche em direção à cabeça;Volte devagar
+rosca21|Rosca 21 com barra|biceps|B|0|biceps|7 repetições na metade de baixo;7 na metade de cima;7 completas
+roscaW2|Rosca direta com barra W|biceps|B|0|biceps|Pegada inclinada;Cotovelos parados;Desça devagar
+tricUniPolia|Tríceps unilateral na polia|triceps|P|0|tLat|Cotovelo junto ao corpo;Estenda tudo;Faça os dois lados
+tricInv|Tríceps pegada invertida na polia|triceps|P|0|tLat|Palmas para cima;Estenda;Volte devagar
+tricCross|Tríceps cruzado na polia|triceps|P|0|tLat|Sem pegador;Cabos cruzados na altura do rosto;Estenda para os lados
+francesUni|Tríceps francês unilateral|triceps|H|0|tLongo|Halter atrás da cabeça;Cotovelo para cima;Estenda
+francesBarra|Tríceps francês com barra W|triceps|B|0|tLongo|Sentado;Desça atrás da nuca;Estenda sem abrir os cotovelos
+testaHalt|Tríceps testa com halteres|triceps|H|0|tLongo|Deitado;Desça ao lado da testa;Cotovelos parados
+jmPress|JM press com barra|triceps|B|1|tLat|Pegada fechada;Barra desce em direção ao queixo;Cotovelos à frente
+tate|Tate press|triceps|H|0|tLat|Deitado;Cotovelos abertos;Halteres descem ao peito
+flexDiam|Flexão diamante|triceps|C|1|tLat|Mãos juntas;Cotovelos junto ao corpo;Corpo reto
+paralMaqAs|Paralelas assistidas (graviton)|triceps|M|1|tLat|Escolha o apoio;Desça até 90 graus;Suba estendendo
+punhoHalt|Rosca de punho com halteres|ante|H|0|anteb|Antebraço na coxa;Dobre o punho;Alongue embaixo
+punhoAtras|Rosca de punho por trás com barra|ante|B|0|anteb|Barra atrás do corpo;Dobre os punhos;Aperte
+roscaInvPolia|Rosca inversa na polia|ante|P|0|anteb|Palmas para baixo;Cotovelos parados;Suba até o peito
+desvio|Desvio de punho com halter|ante|H|0|anteb|Halter pela ponta;Mova só o punho;Devagar
+pincaAnilha|Pinça com anilhas|ante|B|0|anteb|Segure duas anilhas com os dedos;Mantenha;Anote os segundos
+wristRoller|Enrolador de punho|ante|B|0|anteb|Braços à frente;Enrole o peso;Desenrole controlando
+abInfra|Abdominal infra no banco|abdomen|C|0|abRet|Segure o banco;Traga o quadril;Desça devagar
+abPendurado|Elevação de pernas na barra|abdomen|C|0|abRet|Pendurado;Suba as pernas e enrole o quadril;Sem balançar
+abCanivete|Abdominal canivete|abdomen|C|0|abRet|Deitado;Toque os pés com as mãos;Desça controlando
+abRemador|Abdominal remador|abdomen|C|0|abRet|Encolha joelhos e tronco;Estique sem encostar;Ritmo constante
+abRoda|Abdominal com rodinha|abdomen|C|0|abRet|Ajoelhado;Role à frente sem arquear;Volte contraindo
+deadbug|Dead bug|abdomen|C|0|abRet|Lombar no chão;Estenda braço e perna opostos;Devagar
+montanha|Escalador (mountain climber)|abdomen|C|0|abRet|Posição de flexão;Joelhos ao peito alternados;Quadril baixo
+abDecl|Abdominal declinado com anilha|abdomen|B|0|abRet|Pés presos;Anilha no peito;Enrole o tronco
+pallof|Pallof press na polia|abdomen|P|0|obliq|De lado para a polia;Empurre à frente sem girar;Segure
+abObliqHalt|Flexão lateral com halter|abdomen|H|0|obliq|Um halter só;Incline para o lado;Volte contraindo
+abPendObl|Elevação de joelhos cruzada na barra|abdomen|C|0|obliq|Pendurado;Joelhos para um lado;Alterne
+hiper45|Hiperextensão com anilha|lombar|B|0|lombar|Anilha no peito;Suba até alinhar;Desça devagar
+birddog|Perdigueiro (bird dog)|lombar|C|0|lombar|Quatro apoios;Estenda braço e perna opostos;Segure
+terraRom|Terra romeno no Smith|lombar|M|1|lombar|Joelhos semiflexionados;Quadril para trás;Coluna reta
+terraSumo|Levantamento terra sumô|lombar|B|1|lombar|Pés afastados;Coluna reta;Empurre o chão
+legHor|Leg press horizontal|quadri|M|1|quad|Lombar apoiada;Desça com controle;Não trave os joelhos
+frontSquat|Agachamento frontal|quadri|B|1|quad|Barra nos ombros à frente;Cotovelos altos;Tronco ereto
+pendulum|Agachamento pêndulo|quadri|M|1|quad|Costas apoiadas;Desça fundo com controle;Suba
+belt|Agachamento com cinto (belt squat)|quadri|M|1|quad|Peso no quadril;Desça fundo;Coluna sem carga
+sissy|Agachamento sissy|quadri|C|0|quad|Segure em um apoio;Joelhos à frente;Quadril alinhado
+afundo|Afundo com barra|quadri|B|1|quad|Passo fixo;Desça na vertical;Suba pela perna da frente
+afundoSmith|Afundo no Smith|quadri|M|1|quad|Pés afastados em passada;Joelho de trás perto do chão;Suba
+stepUp|Subida no banco com halteres|quadri|H|1|quad|Pé inteiro no banco;Suba sem impulso de trás;Desça devagar
+extUni|Cadeira extensora unilateral|quadri|M|0|quad|Uma perna;Segure no alto;Desça devagar
+agachaPeso|Agachamento livre sem peso|quadri|C|1|quad|Pés na largura dos ombros;Desça fundo;Suba
+flexUni|Mesa flexora unilateral|posterior|M|0|post|Uma perna;Quadril no banco;Volte devagar
+flexPe|Flexora em pé na máquina|posterior|M|0|post|Coxa apoiada;Dobre o joelho;Desça devagar
+stiffUni|Stiff unilateral com halter|posterior|H|1|post|Uma perna;Quadril para trás;Coluna reta
+terraRomeno|Terra romeno com barra|posterior|B|1|post|Barra junto às pernas;Desça até alongar;Suba pelo quadril
+pullThrough|Pull through na polia|posterior|P|1|post|De costas para a polia;Quadril para trás;Estenda o quadril
+flexBola|Flexão de joelhos com toalha|posterior|C|0|post|Calcanhares na toalha;Quadril alto;Puxe os pés
+pelvicaMaq|Elevação pélvica na máquina|gluteo|M|1|glut|Cinto no quadril;Suba e aperte;Desça devagar
+pelvicaUni|Elevação pélvica unilateral|gluteo|C|0|glut|Uma perna;Suba o quadril;Segure
+afundoRev|Afundo reverso com halteres|gluteo|H|1|glut|Passo para trás;Tronco um pouco inclinado;Suba
+bulgaroGlut|Búlgaro inclinado para glúteos|gluteo|H|1|glut|Passo longo;Tronco inclinado;Suba pelo calcanhar
+sumoBarra|Agachamento sumô com barra|gluteo|B|1|glut|Pés afastados;Joelhos para fora;Suba apertando
+abdMaqGlut|Abdutora inclinado à frente|gluteo|M|0|glut|Tronco à frente;Abra as pernas;Volte devagar
+coiceC|Coice no chão (4 apoios)|gluteo|C|0|glut|Quatro apoios;Suba a perna;Sem arquear
+adutPolia|Adução na polia|adutor|P|0|adut|Tornozeleira;Cruze a perna à frente;Tronco parado
+adutCop|Prancha Copenhagen|adutor|C|0|adut|De lado, perna de cima no banco;Suba o quadril;Segure
+cossack|Agachamento cossaco|adutor|C|1|adut|Pés bem afastados;Desça para um lado;Alterne
+pantLegHor|Panturrilha no leg horizontal|pant|M|0|gastro|Ponta dos pés;Alongue embaixo;Suba tudo
+pantSmith|Panturrilha no Smith|pant|M|0|gastro|Degrau sob os pés;Desça o calcanhar;Segure no alto
+pantBurro|Panturrilha burrinho|pant|M|0|gastro|Tronco inclinado;Joelhos quase retos;Amplitude completa
+pantUni|Panturrilha unilateral no degrau|pant|C|0|gastro|Um pé;Alongue 2 segundos;Suba tudo
+pantSentHalt|Panturrilha sentado com halter|pant|H|0|soleo|Halter no joelho;Desça o calcanhar;Suba
+tibial|Elevação de tibial|pant|C|0|gastro|Costas na parede;Levante as pontas dos pés;Desça devagar
+`.trim().split('\n').map(l=>{const[id,n,m,e,c,parte,p]=l.split('|');X[id]={n,m,e,c:+c,p:p.split(';')};ESP[id]=parte;return id});
+const RAROS=new Set(EXTRAS);
+['pincaAnilha','adutCop','birddog'].forEach(id=>SEG.add(id));
+TEC.along={n:'Alongado + parciais',s:3,r:['8-12'],d:90,t:'Desça até alongar bem o músculo. Na última série, ao falhar, faça parciais na metade alongada.'};
+const P=(s,t='hiper')=>ids=>ids.split(' ').map(id=>[id,s,t]);
+const s3=P(3),s2=P(2),f3=P(3,'forca'),d2=P(2,'drop'),b3=P(3,'biset'),a3=P(3,'along'),r3=P(3,'rp');
+const PROG=[
+ {id:'full3',n:'Corpo todo 3×',tec:'Volume tradicional',ev:'Treina cada músculo 3 vezes por semana. Bom ponto de partida.',d:[
+  ['Corpo todo A',[...s3('agacha supReto puxAberta mesa lateral'),...s2('roscaIncl francesPolia pant abPernas')]],
+  ['Corpo todo B',[...s3('leg supIncl remCurvada stiff desenvMaq'),...s2('facePull martelo tricBarraPolia pantPe prancha')]],
+  ['Corpo todo C',[...s3('hack cross remHalter flexCad lateralPolia'),...s2('bicPolia corda invertido pant abPolia')]]]},
+ {id:'ul4',n:'Superior e inferior 4×',tec:'Volume com 2 treinos por músculo',ev:'Cada músculo 2 vezes por semana, com cerca de 10 séries ou mais nos principais.',d:[
+  ['Superior A',[...s3('supReto puxAberta supIncl remCurvada lateral'),...s3('roscaIncl francesPolia'),...s2('facePull')]],
+  ['Inferior A',[...s3('agacha stiff extens mesa pant abPernas')]],
+  ['Superior B',[...s3('supInclBarra puxFechada crossMedio remPolia desenvMaq'),...s3('bicPolia corda'),...s2('invertido')]],
+  ['Inferior B',[...s3('leg terraRomeno hack flexCad pantPe abPolia')]]]},
+ {id:'ppl6',n:'Empurrar, puxar e pernas 6×',tec:'PPL (divisão famosa)',ev:'A divisão em si não é superior às outras; ajuda a distribuir muito volume.',d:[
+  ['Empurrar A',s3('supReto supIncl desenv lateral corda francesPolia')],
+  ['Puxar A',s3('puxAberta remCurvada remPolia facePull roscaBarra martelo')],
+  ['Pernas A',s3('agacha stiff extens mesa pant abPernas')],
+  ['Empurrar B',s3('supInclBarra crossMedio desenvMaq lateralPolia tricBarraPolia frances')],
+  ['Puxar B',s3('fixa remHalter pulloverPolia invertido roscaIncl bicPolia')],
+  ['Pernas B',s3('leg terraRomeno hack flexCad pantPe abPolia')]]},
+ {id:'forca3',n:'Força 3×',tec:'Cargas altas (5 repetições)',ev:'Para força, o ACSM indica cerca de 80% do máximo em 2 a 3 séries. Aqueça antes.',d:[
+  ['Força A',[...f3('agacha supBarra remCurvada'),...s2('mesa lateral corda rosca abPernas')]],
+  ['Força B',[...f3('terra desenvBarra puxAberta'),...s3('corda'),...s2('extens rosca pant prancha')]],
+  ['Força C',[...f3('leg supInclBarra remT'),...s3('lateral'),...s2('flexCad corda rosca pant')]]]},
+ {id:'drop3',n:'Treino curto com drop-set 3×',tec:'Drop-set',ev:'Nos estudos, hipertrofia parecida com séries normais em menos tempo. Cansa mais.',d:[
+  ['Curto A',d2('leg supMaq puxAberta mesa lateral roscaMaq corda desenvMaq pant')],
+  ['Curto B',d2('hack peck remMaq flexCad lateralMaq bicPolia tricBarraPolia pantMaqPe')],
+  ['Curto C',d2('extens supInclMaq puxFechada mesa invMaq pant abMaq corda abPolia')]]},
+ {id:'super4',n:'Bi-set de opostos 4×',tec:'Superséries antagonistas',ev:'Alterna músculos opostos para ganhar tempo. Faça cada par seguido.',d:[
+  ['Peito e costas',b3('supReto remCurvada supIncl puxAberta crossMedio pulloverPolia')],
+  ['Pernas A',b3('extens mesa agacha stiff pant abPernas')],
+  ['Braços e ombro',b3('roscaIncl francesPolia martelo corda desenvMaq facePull lateral invertido')],
+  ['Pernas B',b3('leg flexCad hack terraRomeno pantPe abPolia')]]},
+ {id:'along4',n:'Foco no músculo alongado 4×',tec:'Amplitude longa e parciais',ev:'Há estudos favoráveis ao treino alongado; parciais alongadas empataram com amplitude completa em braços.',d:[
+  ['Peito e tríceps',a3('supIncl crucifixo supReto francesPolia tricBarraPolia')],
+  ['Costas e bíceps',a3('puxAberta pulloverPolia remPolia roscaIncl bicPolia')],
+  ['Pernas',a3('agacha stiff flexCad extens pantPe pant')],
+  ['Ombro e abdômen',[...s3('desenvMaq'),...a3('lateralAtras invPolia'),...s3('abPernas abPolia')]]]},
+ {id:'rp3',n:'Rest-pause 3×',tec:'Rest-pause',ev:'Em um estudo com volume igual, deu um pouco mais de força e hipertrofia parecida.',d:[
+  ['Superior',r3('supMaq puxAberta desenvMaq remPolia invMaq bicPolia corda')],
+  ['Inferior',r3('leg mesa extens flexCad pant pantPe abMaq')],
+  ['Corpo todo',r3('hack supInclMaq remMaq lateralPolia stiff martelo tricBarraPolia abPolia')]]}
+];
+const itensProg=p=>p.d.flatMap(([,l])=>l.map(([id,s])=>({id,s})));
+function aplicarProg(id){
+ const p=PROG.find(x=>x.id===id),n=p.d.length;
+ if(!confirm('Usar "'+p.n+'"? Ele substitui o plano de '+n+' dias. Dá para desfazer depois.'))return;
+ S.anterior={dias:S.dias,n,split:S.splits[n]?JSON.parse(JSON.stringify(S.splits[n])):null};
+ S.dias=n;S.splits[n]=p.d.map(([nome,l])=>({n:nome,m:[...new Set(l.map(([i])=>X[i].m))],desde:hoje(),ex:l.map(([i,s,tec])=>({id:i,tec,s}))}));
+ S.curta=null;toast('Plano aplicado: '+p.n);
+}
+function desfazerProg(){const a=S.anterior;if(!a)return;if(a.split)S.splits[a.n]=a.split;else delete S.splits[a.n];S.dias=a.dias;S.anterior=null}
+function cardProg(){
+ return `<section class="card"><h3>Treinos sugeridos com técnicas estudadas</h3><small>Modelos montados para este app a partir do que os estudos indicam. Nenhuma técnica vence sempre; a constância pesa mais.</small>${S.anterior?btn('desfazer','','↩ Desfazer: voltar ao plano anterior'):''}${PROG.map(p=>`<details><summary>${p.n} <small>· ${p.tec}</small></summary><small>${p.ev}</small>${p.d.map(([n,l])=>`<p><b>${n}</b><br><small>${l.map(([i,s])=>esc(X[i].n)+' '+s+'×').join(' · ')}</small></p>`).join('')}${btn('prog',p.id,'Usar este plano','on')}</details>`).join('')}</section>`;
+}
 let S=base();
 try{S=migrar(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const BASE=[['Costas e bíceps',[['puxAberta',4],['remCurvada',4],['puxFechada',3],['bicPolia',3],['martelo',3],['pantLeg',4],['abPernas',3]]],
@@ -296,7 +475,7 @@ const duracao=(ids,tec)=>Math.round(ids.reduce((a,id)=>a+custo(id,tec),0)/60);
 function opcoes(m){
  const ja=new Set(S.hist.slice(-2).flatMap(h=>h.ex.map(e=>e.id)));
  return Object.keys(X).filter(id=>X[id].m===m&&S.eq.includes(X[id].e)&&!/Moch$/.test(id))
-  .map(id=>({id,k:(X[id].c?0:2)+(ja.has(id)?.8:0)+(X[id].e==='C'&&!['abdomen','lombar','costas','triceps'].includes(m)?1.5:0)+(id==='remElast'?2:0)+Math.random()*1.4}))
+  .map(id=>({id,k:(X[id].c?0:2)+(ja.has(id)?.8:0)+(X[id].e==='C'&&!['abdomen','lombar','costas','triceps'].includes(m)?1.5:0)+(id==='remElast'?2:0)+(RAROS.has(id)?1.2:0)+Math.random()*1.4}))
   .sort((a,b)=>a.k-b.k).map(o=>o.id);
 }
 const ORDEM=['quadri','costas','peito','posterior','gluteo','lombar','ombro','trap','biceps','triceps','adutor','ante','pant','abdomen'];
@@ -328,7 +507,7 @@ function gerar(musc,min,tec){
 function abrirGerador(dia){
  const d=split()[dia];ger={dia,nome:d.n,m:[...d.m],s:{},t:{}};prev=null;
  if(d.ex&&d.ex.length){prev=d.ex.map(e=>e.id);d.ex.forEach(e=>{ger.s[e.id]=e.s;ger.t[e.id]=e.tec})}
- tab='gerar';
+ ger.fixo=!!prev;tab='gerar';
 }
 const tecDe=id=>ger.t[id]||S.tec;
 const seriesDe=id=>ger.s[id]||cfg(id,tecDe(id)).s;
@@ -490,7 +669,6 @@ function calendario(){
 // ---------- parte do músculo ----------
 const PT={pSup:'Peito superior',pMed:'Peito médio',pInf:'Peito inferior',dorsal:'Dorsal (largura)',meio:'Meio das costas (espessura)',lombar:'Lombar',trap:'Trapézio',oAnt:'Ombro anterior',oLat:'Ombro lateral',oPost:'Ombro posterior',biceps:'Bíceps',braq:'Braquial',tLongo:'Tríceps, cabeça longa',tLat:'Tríceps, cabeça lateral',anteb:'Antebraço',abRet:'Reto abdominal',obliq:'Oblíquos',quad:'Quadríceps',post:'Posterior de coxa',glut:'Glúteos',adut:'Adutores',abdut:'Abdutores',gastro:'Panturrilha (gastrocnêmio)',soleo:'Panturrilha (sóleo)'};
 const PAD={peito:'pMed',costas:'dorsal',trap:'trap',ombro:'oAnt',biceps:'biceps',triceps:'tLat',ante:'anteb',abdomen:'abRet',lombar:'lombar',quadri:'quad',posterior:'post',gluteo:'glut',adutor:'abdut',pant:'gastro'};
-const ESP={supIncl:'pSup',supInclBarra:'pSup',crossBaixo:'pSup',flexaoIncl:'pSup',cross:'pInf',remCurvada:'meio',remT:'meio',remMaq:'meio',remPolia:'meio',remElast:'meio',remHalter:'dorsal',lateral:'oLat',lateralPolia:'oLat',lateralMaq:'oLat',lateralMoch:'oLat',invertido:'oPost',facePull:'oPost',invMaq:'oPost',martelo:'braq',frances:'tLongo',francesPolia:'tLongo',testa:'tLongo',lenhador:'obliq',abHalter:'obliq',pranchaLat:'obliq',bicicleta:'obliq',adutora:'adut',pant:'soleo'};
 const partes=id=>[ESP[id]||PAD[X[id].m]];
 function secundarios(id){
  const x=X[id];
@@ -665,7 +843,7 @@ det(){
 plano(){
  return head('Meu plano','Escolha os dias, mude a ordem com ↑ ↓ e toque nos músculos para personalizar.')+
  `<section class="card"><h3>Dias de treino por semana</h3>${chips(DIAS,v=>v==S.dias,'dias')}</section>
- <section class="card"><h3>Avisar para trocar o treino a cada</h3>${chips({6:'6 semanas',8:'8 semanas',10:'10 semanas',12:'12 semanas'},v=>v==S.semanas,'semanas')}</section>
+ ${cardProg()}<section class="card"><h3>Avisar para trocar o treino a cada</h3>${chips({6:'6 semanas',8:'8 semanas',10:'10 semanas',12:'12 semanas'},v=>v==S.semanas,'semanas')}</section>
  ${Object.keys(volumePlano()).length?`<section class="card"><h3>Foco por músculo no plano fixo (séries por semana)</h3>${Object.entries(volumePlano()).sort((a,b)=>b[1]-a[1]).map(([m,n])=>`<div><div class="linha"><span>${MUS[m]}</span><b>${n}</b></div>${barra(n/20*100)}</div>`).join('')}</section>`:''}
  ${balancoSemana()}<div class="grade">${split().map((d,i)=>`<section class="card"><div class="linha"><h3>Dia ${i+1}</h3><div class="acoes">${i?btn('dsobe',i,'↑','ico'):''}${i<S.dias-1?btn('ddesce',i,'↓','ico'):''}${btn('abrir',i,'Treinar','mini')}</div></div><input data-nome="${i}" value="${esc(d.n)}" aria-label="Nome do dia ${i+1}">${d.ex&&d.ex.length?`<div class="fixo"><b>Treino fixo desde ${data(d.desde)}</b>${d.ex.map(e=>`<div class="linha"><span>${esc(X[e.id].n)}</span><small>${e.s} séries</small></div>`).join('')}<div class="g2">${btn('abrir',i,'Editar')}${btn('apagarfixo',i,'Apagar fixo')}</div></div>`:''}${'<div class="chips">'+Object.entries(MUS).map(([k,n])=>btn('pm',i+':'+k,n,'chip',d.m.includes(k))).join('')+'</div>'}</section>`).join('')}</div>
  ${btn('base','','Carregar meu treino base')}
@@ -729,10 +907,10 @@ document.addEventListener('click',ev=>{
  else if(a==='ir')tab=v;
  else if(a==='abrir')abrirGerador(+v);
  else if(a==='livre'){ger={dia:null,nome:'Treino livre',m:[],s:{},t:{}};prev=null;tab='gerar'}
- else if(a==='gm'){ger.m=ger.m.includes(v)?ger.m.filter(x=>x!==v):[...ger.m,v];prev=null}
- else if(a==='tempo'){S.tempo=+v;prev=null}
- else if(a==='tec'){S.tec=v;prev=null}
- else if(a==='eq'){S.eq=S.eq.includes(v)?S.eq.filter(x=>x!==v):[...S.eq,v];prev=null}
+ else if(a==='gm'){ger.m=ger.m.includes(v)?ger.m.filter(x=>x!==v):[...ger.m,v];if(!ger.fixo)prev=null}
+ else if(a==='tempo'){S.tempo=+v;if(!ger.fixo)prev=null}
+ else if(a==='tec'){S.tec=v;if(!ger.fixo)prev=null;else ger.t={}}
+ else if(a==='eq'){S.eq=S.eq.includes(v)?S.eq.filter(x=>x!==v):[...S.eq,v];if(!ger.fixo)prev=null}
  else if(a==='gerar'){ger.s={};ger.t={};prev=gerar(ger.m,S.tempo,S.tec)}
  else if(a==='smais'||a==='smenos'){const id=prev[+v];ger.s[id]=Math.min(8,Math.max(1,seriesDe(id)+(a==='smais'?1:-1)))}
  else if(a==='fixar')salvarFixo(+v,prev.map(id=>({id,tec:tecDe(id),s:seriesDe(id)})))
@@ -740,6 +918,8 @@ document.addEventListener('click',ev=>{
  else if(a==='comecar'){abrirGerador(+v);iniciar()}
  else if(a==='apagarfixo'){if(!confirm('Apagar o treino fixo deste dia?'))return;const d=editarSplit()[v];delete d.ex;delete d.desde}
  else if(a==='semanas')S.semanas=+v;
+ else if(a==='prog')aplicarProg(v);
+ else if(a==='desfazer')desfazerProg();
  else if(a==='baldia'){if(!prev.includes(v))prev.push(v)}
  else if(a==='bal'){const[i,id]=v.split(':'),d=editarSplit()[i];d.ex=d.ex||[];if(!d.ex.some(e=>e.id===id))d.ex.push({id,tec:S.tec,s:3});d.desde=d.desde||hoje();if(!d.m.includes(X[id].m))d.m.push(X[id].m);toast('Adicionado no Dia '+(+i+1))}
  else if(a==='base'){if(!confirm('Substituir o plano de 4 dias pelo seu treino base?'))return;carregarBase()}
@@ -838,7 +1018,7 @@ document.addEventListener('change',ev=>{
  else if(t.dataset.barra!=null){S.barraKg=Math.max(0,num(t.value));save();setTimeout(render,0)}
  else if(t.id==='tcurta'){S.tempo=+t.value;save();render()}
  else if(t.dataset.tec!=null){
-  const i=+t.dataset.tec,e=S.cur.ex[i],n=novoEx(e.id,t.value);
+  const i=+t.dataset.tec,e=S.cur.ex[i],n=novoEx(e.id,t.value,e.sets.length);
   // preserva as séries já feitas
   e.sets.forEach((s,j)=>{if(s.ok)n.sets[j]=s;else if(n.sets[j]&&s.kg)n.sets[j].kg=s.kg});
   S.cur.ex[i]=n;save();render();
