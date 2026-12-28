@@ -440,7 +440,7 @@ function carregarBase(){
  S.base=1;
 }
 let tab='hoje',ger=null,prev=null,det=null,volta='hoje',resumo=null,filtro={m:'peito',e:'',q:''},evo='',aberto=0,pick=null,aviso='';
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));aviso=''}catch(e){aviso='Não consegui salvar neste navegador. Baixe uma cópia no Perfil.'}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));aviso=''}catch(e){aviso='Não consegui salvar neste navegador. Baixe uma cópia no Perfil.'}mudou()};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>parseFloat(String(v??'').replace(',','.'))||0;
@@ -784,6 +784,7 @@ const head=(t,s)=>`<header><h1>${t}</h1>${s?`<p>${s}</p>`:''}</header>`;
 const DIAS={1:'1',2:'2',3:'3',4:'4',5:'5',6:'6',7:'7'},MIN={20:'20 min',30:'30 min',45:'45 min',60:'60 min',75:'75 min',90:'90 min'};
 const TECS=Object.fromEntries(Object.entries(TEC).map(([k,v])=>[k,v.n]));
 const itemEx=(id,extra='')=>`<div class="item"><button class="mini-corpo" data-a="det" data-v="${id}" aria-label="Ver onde pega">${corpoEx(id)}</button><button class="nome" data-a="det" data-v="${id}"><b>${esc(X[id].n)}</b><span>${PT[partes(id)[0]]} · ${EQ[X[id].e]}</span></button>${extra}</div>`;
+const convite=()=>!N.user&&N.estado==='pronto'?`<section class="card"><small>Entre com o Google para salvar seus treinos na nuvem.</small>${btn('entrar','','Entrar com Google','on')}</section>`:'';
 const V={
 hoje(){
  const sp=split(),i=proximo(),d=sp[i],n=naSemana(),ci=curtaAtiva()?.treinos.findIndex(t=>!t.feito)??-1,ct=ci<0?null:S.curta.treinos[ci];
@@ -846,7 +847,7 @@ plano(){
  ${cardProg()}<section class="card"><h3>Avisar para trocar o treino a cada</h3>${chips({6:'6 semanas',8:'8 semanas',10:'10 semanas',12:'12 semanas'},v=>v==S.semanas,'semanas')}</section>
  ${Object.keys(volumePlano()).length?`<section class="card"><h3>Foco por músculo no plano fixo (séries por semana)</h3>${Object.entries(volumePlano()).sort((a,b)=>b[1]-a[1]).map(([m,n])=>`<div><div class="linha"><span>${MUS[m]}</span><b>${n}</b></div>${barra(n/20*100)}</div>`).join('')}</section>`:''}
  ${balancoSemana()}<div class="grade">${split().map((d,i)=>`<section class="card"><div class="linha"><h3>Dia ${i+1}</h3><div class="acoes">${i?btn('dsobe',i,'↑','ico'):''}${i<S.dias-1?btn('ddesce',i,'↓','ico'):''}${btn('abrir',i,'Treinar','mini')}</div></div><input data-nome="${i}" value="${esc(d.n)}" aria-label="Nome do dia ${i+1}">${d.ex&&d.ex.length?`<div class="fixo"><b>Treino fixo desde ${data(d.desde)}</b>${d.ex.map(e=>`<div class="linha"><span>${esc(X[e.id].n)}</span><small>${e.s} séries</small></div>`).join('')}<div class="g2">${btn('abrir',i,'Editar')}${btn('apagarfixo',i,'Apagar fixo')}</div></div>`:''}${'<div class="chips">'+Object.entries(MUS).map(([k,n])=>btn('pm',i+':'+k,n,'chip',d.m.includes(k))).join('')+'</div>'}</section>`).join('')}</div>
- ${btn('base','','Carregar meu treino base')}
+ ${S.base?btn('base','','Carregar meu treino base'):''}
  ${S.splits[S.dias]?btn('padrao','','Voltar à divisão sugerida'):''}`;
 },
 resumo(){
@@ -874,11 +875,11 @@ perfil(){
  const p=S.perfil,h=num(p.altura),kg=num(p.peso),c=num(p.cintura),n=num(p.pescoco);
  const g=h&&n&&c>n?495/(1.0324-0.19077*Math.log10(c-n)+0.15456*Math.log10(h))-450:0,v=g>2&&g<60;
  const f=(l,k)=>`<label>${l}<input data-p="${k}" value="${esc(p[k])}" inputmode="decimal"></label>`;
- return head('Perfil')+`<section class="card"><div class="g3">${f('Idade','idade')}${f('Altura (cm)','altura')}${f('Peso (kg)','peso')}${f('Cintura (cm)','cintura')}${f('Pescoço (cm)','pescoco')}${f('Braço (cm)','braco')}</div></section>
+ return head('Perfil')+cardConta()+`<section class="card"><div class="g3">${f('Idade','idade')}${f('Altura (cm)','altura')}${f('Peso (kg)','peso')}${f('Cintura (cm)','cintura')}${f('Pescoço (cm)','pescoco')}${f('Braço (cm)','braco')}</div></section>
  <div class="g3">${stat('IMC',h&&kg?br(kg/(h/100)**2):'—')}${stat('Gordura',v?br(g)+'%':'—')}${stat('Massa magra',v&&kg?br(kg*(1-g/100))+' kg':'—')}</div>
  <small>Gordura estimada pelo método da Marinha dos EUA (homens). Cintura medida na altura do umbigo.</small>
  <section class="card"><h3>Aviso do descanso</h3><div class="g2">${btn('som','',S.som?'Som ligado':'Som desligado','',S.som)}${btn('testar','','Testar alarme')}</div></section>
- <section class="card"><h3>Cópia de segurança</h3><small>Os dados ficam só neste aparelho. Para passar do celular ao PC, baixe aqui e restaure lá.</small><div class="g2">${btn('exportar','','Baixar cópia')}${btn('importar','','Restaurar')}</div><input type="file" id="arq" accept=".json" hidden></section>`;
+ <section class="card"><h3>Cópia de segurança</h3><small>${N.user?'Além da nuvem, você pode guardar um arquivo com seus dados.':'Sem login, os dados ficam só neste aparelho. Para passar ao PC, baixe aqui e restaure lá.'}</small><div class="g2">${btn('exportar','','Baixar cópia')}${btn('importar','','Restaurar')}</div><input type="file" id="arq" accept=".json" hidden></section>`;
 }
 };
 function resultados(){
@@ -888,7 +889,7 @@ function resultados(){
 const NAV={hoje:['Hoje','M3 11 12 3l9 8v10h-6v-6H9v6H3z'],plano:['Plano','M4 5h16v16H4zM4 10h16M9 3v4M15 3v4'],lista:['Exercícios','M2 10v4M6 6v12M18 6v12M22 10v4M6 12h12'],evolucao:['Evolução','M4 20V12M10 20V4M16 20v-9M22 20H2'],perfil:['Perfil','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-5 15-5 16 0']};
 function render(topo){
  const y=scrollY;
- $('#app').innerHTML=(aviso?`<div class="card">${aviso}</div>`:'')+V[tab]();
+ $('#app').innerHTML=(aviso?`<div class="card">${aviso}</div>`:'')+(tab==='hoje'?convite():'')+V[tab]();
  $('#nav').innerHTML=Object.entries(NAV).map(([k,[n,p]])=>`<button data-a="nav" data-v="${k}" class="${tab===k?'sel':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>${n}</button>`).join('');
  document.body.classList.toggle('treinando',tab==='treino');
  scrollTo(0,topo?0:y);tick();
@@ -998,6 +999,10 @@ document.addEventListener('click',ev=>{
   if(!/^\d{1,3}:[0-5]\d$/.test(t)){alert('Digite no formato min:seg, por exemplo 31:20.');return}
   S.corridas.push({d:hoje(),t});
  }
+ else if(a==='entrar'){entrar();return}
+ else if(a==='sair'){sair();return}
+ else if(a==='sinc'){N.msg='Sincronizando…';render();sincronizar();return}
+ else if(a==='apagarnuvem'){apagarNuvem();return}
  else if(a==='exportar'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));l.download='treino-copia-'+hoje()+'.json';l.click();return}
  else if(a==='importar'){$('#arq').click();return}
  save();render(tab!==was);
@@ -1036,9 +1041,124 @@ document.addEventListener('change',ev=>{
   }).catch(()=>alert('Este arquivo não é uma cópia válida do app.'));
  }
 });
-if(!S.base&&!Object.values(S.splits).some(sp=>sp.some(d=>d.ex&&d.ex.length))){carregarBase();save()}
+
+/* ===== Conta e nuvem (Firebase) ===== */
+const FB={apiKey:"AIzaSyDIO55YRJNBz5513cVov6cXyLOM5uiB8cE",authDomain:"meu-treino-6b5ee.firebaseapp.com",projectId:"meu-treino-6b5ee",storageBucket:"meu-treino-6b5ee.firebasestorage.app",messagingSenderId:"658784412242",appId:"1:658784412242:web:2c5631e66b817dbf3d358b"};
+const FBV='13.5.1',SKEY='treino-sync';
+let N={estado:'carregando',user:null,msg:''},M={uid:'',t:0,sujo:false},rev=0,tmr=null,fila=Promise.resolve(),salvo=localStorage.getItem(KEY);
+try{M=Object.assign(M,JSON.parse(localStorage.getItem(SKEY)))}catch(e){}
+const salvaM=()=>{try{localStorage.setItem(SKEY,JSON.stringify(M))}catch(e){}};
+function mudou(){
+ const s=JSON.stringify(S);if(s===salvo)return;salvo=s;rev++;
+ if(!M.sujo){M.sujo=true;salvaM()}
+ agendar(4000);
+}
+function agendar(ms){if(!N.user)return;clearTimeout(tmr);tmr=setTimeout(sincronizar,ms)}
+const temDados=s=>!!(s.hist.length||s.corridas.length||s.pesos.length||(s.cardios||[]).length||Object.keys(s.notas).length||Object.keys(s.meus).length||Object.keys(s.splits).length);
+/* junta dois aparelhos sem perder registros; "a" vence nos ajustes */
+function juntar(a,b){
+ const uni=(x=[],y=[],k)=>[...new Map([...y,...x].map(i=>[k(i),i])).values()].sort((p,q)=>String(p.ts||p.d).localeCompare(String(q.ts||q.d),undefined,{numeric:true}));
+ const r={...b,...a};
+ r.hist=uni(a.hist,b.hist,i=>i.ts||JSON.stringify(i));
+ r.corridas=uni(a.corridas,b.corridas,i=>i.d+i.t);
+ r.cardios=uni(a.cardios,b.cardios,i=>JSON.stringify(i));
+ r.pesos=uni(a.pesos,b.pesos,i=>i.d);
+ r.notas={...b.notas,...a.notas};r.meus={...b.meus,...a.meus};r.splits={...b.splits,...a.splits};
+ r.perfil={...b.perfil};Object.entries(a.perfil||{}).forEach(([k,v])=>{if(v!==''||!(k in r.perfil))r.perfil[k]=v});
+ r.cur=a.cur||b.cur;r.base=a.base||b.base;
+ return r;
+}
+function sincronizar(){return fila=fila.then(passo,passo)}
+async function passo(){
+ const u=N.user;if(!u)return false;
+ const db=firebase.firestore(),ref=db.collection('usuarios').doc(u.uid),R=rev;
+ try{
+  const r=await db.runTransaction(async tx=>{
+   const d=await tx.get(ref),meta=d.exists?d.data():null;
+   const meu=M.uid===u.uid,outro=!!M.uid&&!meu;
+   const local=outro?base():JSON.parse(JSON.stringify(S));
+   let novo=null,enviar=false,t=meta?meta.t:0;
+   if(!meta){novo=outro?local:null;enviar=true}
+   else if(!meu||meta.t!==M.t){
+    const partes=await Promise.all(Array.from({length:meta.n},(_,i)=>tx.get(ref.collection('partes').doc(String(i)))));
+    const nuvem=migrar(JSON.parse(partes.map(x=>x.data().s).join('')));
+    const mesclar=meu?M.sujo:!outro&&temDados(local);
+    if(mesclar){novo=migrar(meu?juntar(local,nuvem):juntar(nuvem,local));enviar=true}
+    else novo=nuvem;
+   }else enviar=M.sujo;
+   if(enviar){
+    const s=JSON.stringify(novo||local),n=Math.ceil(s.length/200000);
+    t=Math.max(Date.now(),t+1);
+    for(let i=0;i<n;i++)tx.set(ref.collection('partes').doc(String(i)),{s:s.slice(i*200000,(i+1)*200000)});
+    tx.set(ref,{t,n});
+   }
+   return {novo,t};
+  });
+  if(N.user!==u)return false;
+  if(rev!==R){N.msg='';agendar(1500);return false}
+  if(r.novo){S=migrar(r.novo);salvo=JSON.stringify(S);try{localStorage.setItem(KEY,salvo)}catch(e){}}
+  M={uid:u.uid,t:r.t,sujo:false};salvaM();
+  N.msg='Salvo na nuvem às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  redesenhar(!!r.novo);return true;
+ }catch(e){
+  console.warn(e);
+  N.msg=e&&e.code==='permission-denied'?'A nuvem recusou o acesso: publique as regras do Firestore.':'Ainda não enviado. Os dados estão neste aparelho e vão quando houver internet.';
+  redesenhar(false);return false;
+ }
+}
+/* não redesenha a tela enquanto a pessoa digita */
+function redesenhar(dados){
+ const f=document.activeElement;
+ if(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName))return;
+ if(dados||tab==='perfil'||tab==='hoje')render();
+}
+const roteiro=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
+let ligando=false;
+async function ligarNuvem(){
+ if(ligando||N.estado==='pronto')return;
+ if(!window.firebase?.auth&&!location.protocol.startsWith('http')){N.estado='fora';return}
+ ligando=true;
+ try{
+  if(!window.firebase?.auth)for(const m of ['app','auth','firestore'])await roteiro(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}-compat.js`);
+  if(!firebase.apps.length)firebase.initializeApp(FB);
+  firebase.auth().onAuthStateChanged(u=>{N.user=u;N.estado='pronto';N.msg=u?'Sincronizando…':'';redesenhar(false);if(u)sincronizar()});
+ }catch(e){N.estado='offline';redesenhar(false)}
+ ligando=false;
+}
+function entrar(){
+ if(N.estado!=='pronto'){toast('Sem conexão com o login. Verifique a internet.');ligarNuvem();return}
+ firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{
+  if(['auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(e.code))return;
+  alert(e.code==='auth/popup-blocked'?'O navegador bloqueou a janela de login. Libere pop-ups para este site.':'Não foi possível entrar ('+(e.code||e.message)+').');
+ });
+}
+function limparAparelho(){S=base();M={uid:'',t:0,sujo:false};salvaM();salvo=JSON.stringify(S);try{localStorage.setItem(KEY,salvo)}catch(e){}}
+async function sair(){
+ const ok=await sincronizar();
+ if(!ok&&M.sujo&&!confirm('Há dados ainda não enviados para a nuvem. Se sair agora, eles serão perdidos. Sair mesmo assim?'))return;
+ clearTimeout(tmr);N.user=null;
+ await firebase.auth().signOut();
+ limparAparelho();tab='hoje';render(true);
+}
+async function apagarNuvem(){
+ if(!confirm('Apagar para sempre os seus dados da nuvem e deste aparelho? Não dá para desfazer.'))return;
+ clearTimeout(tmr);await fila;
+ const u=N.user;N.user=null;
+ try{
+  const ref=firebase.firestore().collection('usuarios').doc(u.uid),d=await ref.get(),lote=firebase.firestore().batch();
+  for(let i=0;i<(d.exists?d.data().n:0);i++)lote.delete(ref.collection('partes').doc(String(i)));
+  lote.delete(ref);await lote.commit();
+ }catch(e){N.user=u;alert('Não foi possível apagar agora. Tente com internet.');return}
+ await firebase.auth().signOut();limparAparelho();tab='hoje';render(true);toast('Dados apagados.');
+}
+function cardConta(){
+ if(N.user)return `<section class="card"><h3>Sua conta</h3><small>${esc(N.user.email||'Conectado')}<br>${esc(N.msg)}</small><div class="g2">${btn('sinc','','Sincronizar agora')}${btn('sair','','Sair')}</div>${btn('apagarnuvem','','Apagar meus dados')}</section>`;
+ return `<section class="card"><h3>Salvar na nuvem</h3><small>Entre com o Google para guardar seus treinos e usar em outros aparelhos. O dono do app consegue ver os dados salvos, inclusive peso e medidas.</small>${btn('entrar','',N.estado==='carregando'?'Carregando…':'Entrar com Google','on')}</section>`;
+}
+addEventListener('online',()=>{ligarNuvem();agendar(500)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){ligarNuvem();agendar(500)}else if(M.sujo)agendar(0)});
 setInterval(tick,250);
-render(true);ligarTela();
+render(true);ligarTela();ligarNuvem();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
