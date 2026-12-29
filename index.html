@@ -1032,7 +1032,7 @@ const head=(t,s)=>`<header><h1>${t}</h1>${s?`<p>${s}</p>`:''}</header>`;
 const DIAS={1:'1',2:'2',3:'3',4:'4',5:'5',6:'6',7:'7'},MIN={20:'20 min',30:'30 min',45:'45 min',60:'60 min',75:'75 min',90:'90 min'};
 const TECS=Object.fromEntries(Object.entries(TEC).map(([k,v])=>[k,v.n]));
 const itemEx=(id,extra='')=>`<div class="item"><button class="mini-corpo" data-a="det" data-v="${id}" aria-label="Ver onde pega">${corpoEx(id)}</button><button class="nome" data-a="det" data-v="${id}"><b>${esc(X[id].n)}</b><span>${rotulo(id)} · ${EQ[X[id].e]}</span></button>${extra}</div>`;
-const convite=()=>!N.user&&(S.guia||S.hist.length)&&N.estado==='pronto'?`<section class="card"><small>Entre com o Google para salvar seus treinos na nuvem.</small>${btn('entrar','','Entrar com Google','on')}</section>`:'';
+const convite=()=>!N.user&&(S.guia||S.hist.length)&&N.estado==='pronto'?`<section class="card"><small>Entre com o Google para salvar seus treinos na nuvem.</small>${btn('entrar','','Entrar com Google','on')}${ajudaLogin()}</section>`:'';
 
 /* ===== Ajuda e orientação ===== */
 const abertos=new Set();let buscaAjuda='';
@@ -1057,7 +1057,7 @@ function topicos(){
  const l=AJUDA.filter(([,t,p])=>!q||limpo(t+' '+p.join(' ')).includes(q));
  return l.map(([k,t,p])=>dobra('aj-'+k,t,'',`<ol>${p.map(x=>`<li>${x}</li>`).join('')}</ol>`,!!q)).join('')||'<div class="card vazio">Nada encontrado. Tente outra palavra.</div>';
 }
-const guia=()=>!S.guia&&!S.hist.length?`<section class="card guia"><h3>👋 Primeira vez aqui?</h3><ol><li>Escolha seus dias em <b>Plano</b>.</li><li>Toque em <b>Montar treino de hoje</b>.</li><li>Marque <b>✓</b> em cada série e finalize.</li></ol><div class="g2">${btn('ir','ajuda','Como usar')}${btn('entendi','','Entendi','on')}</div>${!N.user&&N.estado==='pronto'?btn('entrar','','Já usa o app? Entrar com Google','link'):''}</section>`:'';
+const guia=()=>!S.guia&&!S.hist.length?`<section class="card guia"><h3>👋 Primeira vez aqui?</h3><ol><li>Escolha seus dias em <b>Plano</b>.</li><li>Toque em <b>Montar treino de hoje</b>.</li><li>Marque <b>✓</b> em cada série e finalize.</li></ol><div class="g2">${btn('ir','ajuda','Como usar')}${btn('entendi','','Entendi','on')}</div>${!N.user&&N.estado==='pronto'?btn('entrar','','Já usa o app? Entrar com Google','link')+ajudaLogin():''}</section>`:'';
 const AJ_TELA={montar:'montar',resumo:'evolucao',hoje:'comecar',gerar:'montar',treino:'treinar',plano:'fixo',evolucao:'evolucao',perfil:'dados'};
 const PAI={ferramentas:'hoje',montar:'hoje',gerar:'hoje',treino:'hoje',resumo:'hoje'};
 function orientar(){
@@ -1642,6 +1642,8 @@ function ordenar(v){
 }
 /* ===== Conta e nuvem (Firebase) ===== */
 const FB={apiKey:"AIzaSyDIO55YRJNBz5513cVov6cXyLOM5uiB8cE",authDomain:"meu-treino-6b5ee.firebaseapp.com",projectId:"meu-treino-6b5ee",storageBucket:"meu-treino-6b5ee.firebasestorage.app",messagingSenderId:"658784412242",appId:"1:658784412242:web:2c5631e66b817dbf3d358b"};
+/* ajuda quando a conta Google não aparece (comum em app instalado pelo Samsung Internet) */
+function ajudaLogin(){return /Android/.test(navigator.userAgent)?'<details style="margin-top:10px;font-size:14px;text-align:left"><summary>Sua conta Google não aparece?</summary><p>1. Abra o Chrome, entre em gmail.com e ative a sua conta do celular.</p><p>2. Abra este app no Chrome e toque em Entrar com Google.</p><p>3. Se funcionar, instale o app pelo Chrome.</p><p><a style="color:inherit;text-decoration:underline" href="intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;end">Abrir no Chrome</a></p></details>':''}
 const FBV='13.5.1',SKEY='treino-sync';
 let N={estado:'carregando',user:null,msg:''},M={uid:'',t:0,sujo:false},rev=0,tmr=null,fila=Promise.resolve(),salvo=localStorage.getItem(KEY);
 try{M=Object.assign(M,JSON.parse(localStorage.getItem(SKEY)))}catch(e){}
@@ -1727,7 +1729,7 @@ async function ligarNuvem(){
 }
 function entrar(){
  if(N.estado!=='pronto'){toast('Sem conexão com o login. Verifique a internet.');ligarNuvem();return}
- firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{
+ firebase.auth().signInWithPopup((()=>{const g=new firebase.auth.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});return g})()).catch(e=>{
   if(['auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(e.code))return;
   alert(e.code==='auth/popup-blocked'?'O navegador bloqueou a janela de login. Libere pop-ups para este site.':'Não foi possível entrar ('+(e.code||e.message)+').');
  });
@@ -1754,7 +1756,7 @@ async function apagarNuvem(){
 function cardConta(){
  if(!N.user&&M.uid&&N.estado!=='pronto')return `<section class="card"><h3>Sua conta</h3><small>Sem conexão agora. Seus treinos estão neste aparelho e vão para a nuvem quando a internet voltar.</small></section>`;
  if(N.user)return `<section class="card"><h3>Sua conta</h3><small>${esc(N.user.email||'Conectado')}<br>${esc(N.msg)}</small><div class="g2">${btn('sinc','','Sincronizar agora')}${btn('sair','','Sair')}</div>${btn('apagarnuvem','','Apagar meus dados')}</section>`;
- return `<section class="card"><h3>Salvar na nuvem</h3><small>Entre com o Google para guardar seus treinos e usar em outros aparelhos. O dono do app consegue ver os dados salvos, inclusive peso e medidas.</small>${btn('entrar','',N.estado==='carregando'?'Carregando…':'Entrar com Google','on')}</section>`;
+ return `<section class="card"><h3>Salvar na nuvem</h3><small>Entre com o Google para guardar seus treinos e usar em outros aparelhos. O dono do app consegue ver os dados salvos, inclusive peso e medidas.</small>${btn('entrar','',N.estado==='carregando'?'Carregando…':'Entrar com Google','on')}${ajudaLogin()}</section>`;
 }
 addEventListener('online',()=>{ligarNuvem();agendar(500)});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){ligarNuvem();agendar(500)}else if(M.sujo)agendar(0)});
