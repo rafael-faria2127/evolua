@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0B0E13">
-<title>Meu Treino</title>
+<title>Evolua</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -1124,7 +1124,7 @@ ajuda(){
 },
 hoje(){
  const sp=split(),i=proximo(),d=sp[i],n=naSemana(),ci=curtaAtiva()?.treinos.findIndex(t=>!t.feito)??-1,ct=ci<0?null:S.curta.treinos[ci];
- return head('Meu Treino',new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))+
+ return head('Evolua',new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))+
  (S.cur?`<button class="pri" data-a="ir" data-v="treino">▶ Continuar: ${esc(S.cur.nome)}</button>`:'')+
  guia()+`<div class="cols"><div class="stack">
  ${ct?`<section class="hero"><span>Semana ajustada</span><h2>${esc(ct.nome)}</h2><p>${ct.ex.length} exercícios</p>${btn('ccomecar',ci,'▶ Começar treino')}</section>`:`<section class="hero"><span>Treino de hoje, dia ${i+1} de ${S.dias}</span><h2>${esc(d.n)}</h2><p>${d.m.map(m=>MUS[m]).join(' · ')}</p>${d.ex&&d.ex.length?btn('comecar',i,'▶ Começar meu treino fixo')+btn('abrir',i,'Ver ou editar'):btn('abrir',i,'Montar treino de hoje')}</section>`}
@@ -1564,7 +1564,7 @@ const inicioAntigo=V.hoje;
 V.hoje=()=>{
  const h=new Date().getHours(),nome=String(S.perfil.nome||N.user?.displayName||'').trim().split(' ')[0];
  let t=inicioAntigo();
- t=t.replace('<h1>Meu Treino</h1>',`<h1>${h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}${nome?', '+esc(nome):''}</h1>`);
+ t=t.replace('<h1>Evolua</h1>',`<h1>${h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}${nome?', '+esc(nome):''}</h1>`);
  t=t.replace(/<button[^>]*data-v="montar"[^>]*>.*?<\/button><button data-a="livre">.*?<\/button>/,'');
  t=t.replace('<div class="cols"><div class="stack">',m=>atalhos()+m);
  const [nums,graf]=(x=>{const i=x.indexOf('<section');return i<0?[x,'']:[x.slice(0,i),x.slice(i)]})(painel());
