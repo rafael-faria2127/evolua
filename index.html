@@ -172,6 +172,10 @@ nav button{font-weight:600;font-size:11.5px}
 nav svg{width:46px;height:28px;padding:3px 12px;border-radius:99px;box-sizing:border-box;stroke-width:1.9}
 nav button.sel{color:var(--tx)}nav button.sel svg{background:var(--ac);color:var(--sobre)}
 @media(min-width:900px){nav svg{width:36px;padding:3px 7px}h1{font-size:40px}}
+.ordem{display:flex;gap:4px;flex:none;margin-left:auto}.ordem .ico{width:40px;min-height:40px}
+.ex{position:relative}.ex>.cab{padding-right:92px}.ex>.ordem{position:absolute;top:12px;right:10px}
+.quatro{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px}.quatro .ordem{margin:0}.quatro>button{font-size:13px;min-height:40px}
+.passo{flex-wrap:wrap}.fx>span{min-width:0}.fx small{display:block}
 </style>
 </head>
 <body>
@@ -1142,7 +1146,7 @@ gerar(){
  <section class="card"><h3>4. O que sua academia tem?</h3>${chips(EQ,v=>S.eq.includes(v),'eq')}</section>
  <button class="pri" data-a="gerar" ${tem?'':'disabled'}>${prev?'Gerar outra combinação':'Gerar treino'}</button>${tem?'':'<div class="dica">Escolha pelo menos um músculo e um aparelho.</div>'}</div>
  <div class="stack" id="prev">${prev?`<section class="card"><div class="linha"><h3>${prev.length} exercícios</h3><span class="tag">≈ ${minutos()} min</span></div>
- ${prev.map((id,i)=>`<div class="pex">${itemEx(id,``)}<div class="tres">${btn('sobe',i,'↑ Subir','mini')}${btn('outro',i,'⇄ Trocar','mini')}${btn('tira',i,'✕ Tirar','mini')}</div><div class="passo">${btn('smenos',i,'−','ico')}<b>${seriesDe(id)} séries</b>${btn('smais',i,'+','ico')}<small>${TEC[tecDe(id)].n}</small></div></div>`).join('')}
+ ${prev.map((id,i)=>`<div class="pex">${itemEx(id,``)}<div class="quatro">${setas('g',i,prev.length)}${btn('outro',i,'⇄ Trocar','mini')}${btn('tira',i,'✕ Tirar','mini')}</div><div class="passo">${btn('smenos',i,'−','ico')}<b>${seriesDe(id)} séries</b>${btn('smais',i,'+','ico')}<small>${TEC[tecDe(id)].n}</small></div></div>`).join('')}
  ${btn('add','prev','+ Adicionar exercício')}</section>${balancoDia()}<button class="pri" data-a="iniciar">▶ Começar treino</button><section class="card"><h3>Salvar como treino fixo</h3><small>Escolha o dia. Ele fica guardado para você repetir toda semana.</small><div class="chips">${split().map((d,i)=>btn('fixar',i,'Dia '+(i+1),'chip',i===ger.dia)).join('')}</div></section>`:'<div class="card vazio">Escolha as opções e toque em <b>Gerar treino</b>.</div>'}</div></div>`;
 },
 treino(){
@@ -1152,7 +1156,7 @@ treino(){
  ${S.hist.length?'':'<div class="dica">1. Toque no exercício. 2. Digite o peso e as repetições. 3. Toque em ✓ ao terminar a série. No fim, toque em Finalizar treino.</div>'}
  <div class="treino">${c.ex.map((e,i)=>{
   const x=X[e.id],feitas=e.sets.filter(s=>s.ok).length,ab=aberto===i,u=ultimo(e.id),sg=u&&sugestao(e.id,Object.assign(u.sets,{tec:u.tec}));
-  return `<section class="card ex${feitas===e.sets.length?' feito':''}"><button class="cab" data-a="abre" data-v="${i}" aria-expanded="${ab}"><i>${feitas===e.sets.length?'✓':i+1}</i><span><b>${esc(x.n)}</b><small>${MUS[x.m]} · ${TEC[e.tec].n} · ${feitas}/${e.sets.length}</small></span></button>
+  return `<section class="card ex${feitas===e.sets.length?' feito':''}"><button class="cab" data-a="abre" data-v="${i}" aria-expanded="${ab}"><i>${feitas===e.sets.length?'✓':i+1}</i><span><b>${esc(x.n)}</b><small>${MUS[x.m]} · ${TEC[e.tec].n} · ${feitas}/${e.sets.length}</small></span></button>${setas('t',i,c.ex.length)}
   ${ab?`${sg?`<div class="dica">Hoje: ${sg.txt}</div>`:''}<small>${TEC[e.tec].t}</small><button class="pega" data-a="det" data-v="${e.id}" aria-label="Ver onde pega">${corpoEx(e.id)}<span><b>Foco: ${partes(e.id).map(k=>PT[k]).join(', ')}</b>${secundarios(e.id).length?`<small>Ajuda também: ${secundarios(e.id).map(k=>PT[k]).join(', ')}</small>`:''}</span></button>
   <div class="set th"><span>Série</span><span>Carga (kg)</span><span>${SEG.has(e.id)?'Segundos':'Repetições'}</span><span>Feito</span></div>
   ${e.sets.map((s,j)=>`<div class="set"><b>${j+1}</b><input data-i="${i}" data-j="${j}" data-f="kg" value="${esc(s.kg)}" placeholder="kg" inputmode="decimal" aria-label="Carga série ${j+1}"><input data-i="${i}" data-j="${j}" data-f="r" value="${esc(s.r)}" placeholder="${esc(s.alvo)}${s.ant?' · '+esc(s.ant):''}" inputmode="numeric" aria-label="Repetições série ${j+1}">${btn('serie',i+'-'+j,'✓','ico',s.ok)}</div>`).join('')}
@@ -1181,7 +1185,7 @@ det(){
 plano(){
  return head('Meu plano','Escolha os dias, mude a ordem com ↑ ↓ e toque nos músculos para personalizar.')+
  btn('ir','montar','✍️ Montar com meus exercícios')+`<section class="card"><h3>Dias de treino por semana</h3>${chips(DIAS,v=>v==S.dias,'dias')}</section>
- <div class="grade">${split().map((d,i)=>`<section class="card"><div class="linha"><h3>Dia ${i+1}</h3><div class="acoes">${i?btn('dsobe',i,'↑','ico'):''}${i<S.dias-1?btn('ddesce',i,'↓','ico'):''}${btn('abrir',i,'Treinar','mini')}</div></div><input data-nome="${i}" value="${esc(d.n)}" aria-label="Nome do dia ${i+1}">${d.ex&&d.ex.length?`<div class="fixo"><b>Treino fixo desde ${data(d.desde)}</b>${d.ex.map(e=>`<div class="linha"><span>${esc(X[e.id].n)}</span><small>${e.s} séries</small></div>`).join('')}<div class="g2">${btn('abrir',i,'Editar')}${btn('apagarfixo',i,'Apagar fixo')}</div></div>`:''}${dobra('mus'+i,'Músculos do dia',d.m.map(m=>MUS[m]).join(', '),'<div class="chips">'+Object.entries(MUS).map(([k,n])=>btn('pm',i+':'+k,n,'chip',d.m.includes(k))).join('')+'</div>')}</section>`).join('')}</div>
+ <div class="grade">${split().map((d,i)=>`<section class="card"><div class="linha"><h3>Dia ${i+1}</h3><div class="acoes">${i?btn('dsobe',i,'↑','ico'):''}${i<S.dias-1?btn('ddesce',i,'↓','ico'):''}${btn('abrir',i,'Treinar','mini')}</div></div><input data-nome="${i}" value="${esc(d.n)}" aria-label="Nome do dia ${i+1}">${d.ex&&d.ex.length?`<div class="fixo"><b>Treino fixo desde ${data(d.desde)}</b>${d.ex.map((e,j)=>`<div class="linha fx"><span>${esc(X[e.id].n)}<small>${e.s} séries</small></span>${setas('p'+i,j,d.ex.length)}</div>`).join('')}<div class="g2">${btn('abrir',i,'Editar')}${btn('apagarfixo',i,'Apagar fixo')}</div></div>`:''}${dobra('mus'+i,'Músculos do dia',d.m.map(m=>MUS[m]).join(', '),'<div class="chips">'+Object.entries(MUS).map(([k,n])=>btn('pm',i+':'+k,n,'chip',d.m.includes(k))).join('')+'</div>')}</section>`).join('')}</div>
  ${dobra('todos','Todos os músculos','Veja quais estão na sua semana',cardTodos())}
  ${dobra('prontos','Treinos prontos','8 programas com técnicas estudadas',cardProg())}
  ${dobra('equil','Equilíbrio e volume','Veja se falta ou sobra algum músculo',`<div class="stack">${Object.keys(volumePlano()).length?`<section class="card"><b>Séries por semana no plano fixo</b>${Object.entries(volumePlano()).sort((a,b)=>b[1]-a[1]).map(([m,n])=>`<div><div class="linha"><span>${MUS[m]}</span><b>${n}</b></div>${barra(n/20*100)}</div>`).join('')}</section>`:''}${balancoSemana()}</div>`)}
@@ -1324,6 +1328,7 @@ document.addEventListener('click',ev=>{
   // o histórico acompanha o treino que mudou de posição
   [...S.hist,S.cur,ger].forEach(h=>{if(h&&(h.dias===S.dias||h===ger)){if(h.dia===i)h.dia=j;else if(h.dia===j)h.dia=i}});
  }
+ else if(a==='ord')ordenar(v);
  else if(a.startsWith('mt-'))acaoMontar(a,v);
  else if(a.startsWith('ev-'))acaoPro(a,v,b);
  else if(a==='incluir')incluirMusculo(v);
@@ -1459,7 +1464,7 @@ function telaMontar(){
  if(!ids.length)return head('Montar meu treino','Coloque o treino que você já faz. O app mostra os músculos e o que falta.')+entrada;
  const l=analiseMontar(),falta=l.filter(x=>x.st!=='ok'&&x.st!=='muito'&&TIPOS[t][1].includes(x.m));
  return head('Montar meu treino','Coloque o treino que você já faz. O app mostra os músculos e o que falta.')+`<div class="cols"><div class="stack">${entrada}
- <section class="card"><div class="linha"><h3>${r.ex.length} exercício(s)</h3>${btn('mt-limpar','','Limpar','mini')}</div>${r.ex.map((e,i)=>`<div class="pex">${itemEx(e.id)}<div class="passo">${btn('mt-menos',i,'−','ico')}<b>${e.s} séries</b>${btn('mt-mais',i,'+','ico')}${btn('mt-tirar',i,'✕ Tirar','mini')}</div>${familia(e.id).length?dobra('mtv-'+e.id,'⇄ Trocar variação',familia(e.id).length+' opções parecidas','<div class="stack varias">'+familia(e.id).map(o=>btn('mt-var',i+':'+o,esc(X[o].n),'sug')).join('')+'</div>'):''}</div>`).join('')}</section></div>
+ <section class="card"><div class="linha"><h3>${r.ex.length} exercício(s)</h3>${btn('mt-limpar','','Limpar','mini')}</div>${r.ex.map((e,i)=>`<div class="pex">${itemEx(e.id)}<div class="passo">${btn('mt-menos',i,'−','ico')}<b>${e.s} séries</b>${btn('mt-mais',i,'+','ico')}${btn('mt-tirar',i,'✕ Tirar','mini')}${setas('m',i,r.ex.length)}</div>${familia(e.id).length?dobra('mtv-'+e.id,'⇄ Trocar variação',familia(e.id).length+' opções parecidas','<div class="stack varias">'+familia(e.id).map(o=>btn('mt-var',i+':'+o,esc(X[o].n),'sug')).join('')+'</div>'):''}</div>`).join('')}</section></div>
  <div class="stack"><section class="card aviso"><h3>Parece um treino de ${TIPOS[t][0]}</h3><small>Se não for, toque no certo:</small>${chips(Object.fromEntries(Object.entries(TIPOS).map(([k,v])=>[k,v[0]])),k=>k===t,'mt-tipo')}
  <p>${falta.length?'Para ficar completo, falta cuidar de: <b>'+falta.map(x=>MUS[x.m]).join(', ')+'</b>.':'✓ Treino completo para este tipo.'}</p>${falta.some(x=>x.id)?btn('mt-completar','','✨ Completar para mim','pri'):''}</section>
  <section class="card"><h3>Músculos que ele pega</h3>${corpo([...new Set(ids.flatMap(partes))],[...new Set(ids.flatMap(secundarios))])}${LEGENDA}${l.map(x=>linhaBal(x,id=>btn('mt-add',id,'+ '+esc(X[id].n),'sug'))).join('')}</section>
@@ -1626,6 +1631,15 @@ function acaoPro(a,v,b){
 document.addEventListener('input',ev=>{if(ev.target.id==='rmkg'||ev.target.id==='rmr')$('#rmres').innerHTML=calc1rm()});
 matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',aplicarVisual);
 
+/* ===== Ordem dos exercícios ===== */
+const setas=(l,i,n)=>`<div class="ordem">${[[-1,'↑','Subir'],[1,'↓','Descer']].map(([d,s,r])=>`<button class="ico" data-a="ord" data-v="${l}:${i}:${d}" aria-label="${r} exercício ${i+1}"${i+d<0||i+d>=n?' disabled':''}>${s}</button>`).join('')}</div>`;
+function ordenar(v){
+ const [l,i,d]=v.split(':'),a=+i,b=a+ +d;
+ const lista=l==='t'?S.cur.ex:l==='g'?prev:l==='m'?rasc().ex:editarSplit()[+l.slice(1)].ex;
+ if(!lista||b<0||b>=lista.length)return;
+ [lista[a],lista[b]]=[lista[b],lista[a]];
+ if(l==='t')aberto=aberto===a?b:aberto===b?a:aberto;
+}
 /* ===== Conta e nuvem (Firebase) ===== */
 const FB={apiKey:"AIzaSyDIO55YRJNBz5513cVov6cXyLOM5uiB8cE",authDomain:"meu-treino-6b5ee.firebaseapp.com",projectId:"meu-treino-6b5ee",storageBucket:"meu-treino-6b5ee.firebasestorage.app",messagingSenderId:"658784412242",appId:"1:658784412242:web:2c5631e66b817dbf3d358b"};
 const FBV='13.5.1',SKEY='treino-sync';
