@@ -309,7 +309,7 @@ const X={};
 LISTA.trim().split('\n').forEach(l=>{const[id,n,m,e,c,p]=l.split('|');X[id]={n,m,e,c:+c,p:p.split(';')}});
 // aliases de ids antigos (mantém o histórico)
 [['roscaMoch','Rosca com mochila','biceps'],['lateralMoch','Elevação lateral com garrafas','ombro']].forEach(([id,n,m])=>X[id]={n,m,e:'C',c:0,p:['Use garrafas ou mochila com peso','Cotovelos levemente dobrados','Suba e desça devagar']});
-const SEG=new Set(['prancha','pranchaLat','pendurar','fazendeiro']);
+const SEG=new Set(['prancha','pranchaLat','pendurar','fazendeiro','agachaParede']);
 // s=séries, r=reps por série, d=descanso (s)
 const TEC={
  hiper:{n:'Hipertrofia',s:4,r:['8-12'],d:75,t:'Carga que deixe 1 ou 2 repetições sobrando. Desça em 2 a 3 segundos.'},
@@ -618,7 +618,14 @@ function segunda(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-
 const naSemana=()=>S.hist.filter(h=>new Date(h.d+'T12:00')>=segunda()).length;
 function sequencia(){const sem=new Set(S.hist.map(h=>{const d=new Date(h.d+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)}));let n=0,d=segunda();if(!sem.has(iso(d)))d.setDate(d.getDate()-7);while(sem.has(iso(d))){n++;d.setDate(d.getDate()-7)}return n}
 function ultimo(id){for(let i=S.hist.length-1;i>=0;i--){const e=S.hist[i].ex.find(e=>e.id===id);if(e)return e}return null}
-function cfg(id,tec){const t=TEC[tec];const c=tec==='forca'&&!X[id].c?t.iso:t;return S.prefs?.desc?{...c,d:+S.prefs.desc}:c}
+// descanso (s) por técnica: [composto de pernas/lombar, composto de tronco, isolado grande, isolado pequeno]
+const DESC={hiper:[150,120,90,60],forca:[240,180,120,90],piramide:[180,150,90,75],drop:[120,90,75,60],rp:[150,120,90,60],biset:[150,120,90,75],resist:[75,60,45,30],along:[150,120,90,60]};
+// exceções: elevação de quadril e cossack pesam como perna; exercícios leves descansam menos
+const NIVEL={pelvicaSmith:0,pelvicaHalt:0,cossack:0,pullThrough:2,agachaPeso:2,superman:3,coiceC:3,abdDeitado:3,abdPolia:3,coicePolia:3,coiceMaqUni:3,adutPolia:3,flexEscap:3,socoPolia:3,svend:3};
+const nivel=id=>{const{m,c}=X[id];if(SEG.has(id))return 3;if(NIVEL[id]!=null)return NIVEL[id];if(c)return['quadri','posterior','gluteo','lombar'].includes(m)?0:1;return['quadri','posterior','gluteo','adutor','peito','costas','lombar'].includes(m)?2:3};
+function cfg(id,tec){const t=TEC[tec];const c=tec==='forca'&&!X[id].c?t.iso:t;const d=DESC[tec][nivel(id)];return{...c,d:+S.prefs?.desc||(S.tempo<=30&&tec!=='forca'?Math.min(d,90):d)}}
+// esforço: se não chegou ao mínimo de repetições (falhou), descansa 30 s a mais
+const extra=(e,s)=>!S.prefs?.desc&&!SEG.has(e.id)&&num(s.r)<num(String(s.alvo).split('-')[0])?30:0;
 const alvoDe=(id,tec,j)=>SEG.has(id)?'30-60':cfg(id,tec).r[Math.min(j,cfg(id,tec).r.length-1)];
 function sugestao(id,sets){
  if(!sets||!sets.length)return null;
@@ -1142,7 +1149,7 @@ gerar(){
  return head('Treino de hoje',esc(ger.nome))+`<div class="cols"><div class="stack">
  <section class="card"><h3>1. O que treinar?</h3><small>Toque nos músculos. Verde = escolhido.</small>${chips(MUS,m=>ger.m.includes(m),'gm')}${(()=>{const r=recuperacao(),l=ger.m.filter(m=>r[m]<60);return l.length?`<div class="dica">Ainda em recuperação: ${l.map(m=>MUS[m]+' ('+r[m]+'%)').join(', ')}</div>`:''})()}</section>
  <section class="card"><h3>2. Quanto tempo você tem?</h3>${chips(MIN,v=>v==S.tempo,'tempo')}<small>Só musculação. O cardio não entra nessa conta.</small></section>
- <section class="card"><h3>3. Como quer treinar?</h3><small>Na dúvida, deixe <b>Hipertrofia</b> (ganhar músculo).</small>${chips(TECS,v=>v===S.tec,'tec')}<small>${TEC[S.tec].t} Descanso: ${mmss(TEC[S.tec].d)}.</small></section>
+ <section class="card"><h3>3. Como quer treinar?</h3><small>Na dúvida, deixe <b>Hipertrofia</b> (ganhar músculo).</small>${chips(TECS,v=>v===S.tec,'tec')}<small>${TEC[S.tec].t} Descanso: de ${mmss(DESC[S.tec][3])} a ${mmss(DESC[S.tec][0])}, conforme o exercício.</small></section>
  <section class="card"><h3>4. O que sua academia tem?</h3>${chips(EQ,v=>S.eq.includes(v),'eq')}</section>
  <button class="pri" data-a="gerar" ${tem?'':'disabled'}>${prev?'Gerar outra combinação':'Gerar treino'}</button>${tem?'':'<div class="dica">Escolha pelo menos um músculo e um aparelho.</div>'}</div>
  <div class="stack" id="prev">${prev?`<section class="card"><div class="linha"><h3>${prev.length} exercícios</h3><span class="tag">≈ ${minutos()} min</span></div>
@@ -1157,7 +1164,7 @@ treino(){
  <div class="treino">${c.ex.map((e,i)=>{
   const x=X[e.id],feitas=e.sets.filter(s=>s.ok).length,ab=aberto===i,u=ultimo(e.id),sg=u&&sugestao(e.id,Object.assign(u.sets,{tec:u.tec}));
   return `<section class="card ex${feitas===e.sets.length?' feito':''}"><button class="cab" data-a="abre" data-v="${i}" aria-expanded="${ab}"><i>${feitas===e.sets.length?'✓':i+1}</i><span><b>${esc(x.n)}</b><small>${MUS[x.m]} · ${TEC[e.tec].n} · ${feitas}/${e.sets.length}</small></span></button>${setas('t',i,c.ex.length)}
-  ${ab?`${sg?`<div class="dica">Hoje: ${sg.txt}</div>`:''}<small>${TEC[e.tec].t}</small><button class="pega" data-a="det" data-v="${e.id}" aria-label="Ver onde pega">${corpoEx(e.id)}<span><b>Foco: ${partes(e.id).map(k=>PT[k]).join(', ')}</b>${secundarios(e.id).length?`<small>Ajuda também: ${secundarios(e.id).map(k=>PT[k]).join(', ')}</small>`:''}</span></button>
+  ${ab?`${sg?`<div class="dica">Hoje: ${sg.txt}</div>`:''}<small>${TEC[e.tec].t}</small><small>⏱ Descanso: <b>${mmss(e.tec==='biset'?Math.max(...S.cur.ex.filter(y=>y.tec==='biset').reduce((a,y,k,l)=>{if(y===e){const o=l[k%2?k-1:k+1];a.push(y,o||y)}return a},[]).map(y=>cfg(y.id,'biset').d)):cfg(e.id,e.tec).d)}</b>${e.tec==='biset'?' depois do par':' entre as séries'}</small><button class="pega" data-a="det" data-v="${e.id}" aria-label="Ver onde pega">${corpoEx(e.id)}<span><b>Foco: ${partes(e.id).map(k=>PT[k]).join(', ')}</b>${secundarios(e.id).length?`<small>Ajuda também: ${secundarios(e.id).map(k=>PT[k]).join(', ')}</small>`:''}</span></button>
   <div class="set th"><span>Série</span><span>Carga (kg)</span><span>${SEG.has(e.id)?'Segundos':'Repetições'}</span><span>Feito</span></div>
   ${e.sets.map((s,j)=>`<div class="set"><b>${j+1}</b><input data-i="${i}" data-j="${j}" data-f="kg" value="${esc(s.kg)}" placeholder="kg" inputmode="decimal" aria-label="Carga série ${j+1}"><input data-i="${i}" data-j="${j}" data-f="r" value="${esc(s.r)}" placeholder="${esc(s.alvo)}${s.ant?' · '+esc(s.ant):''}" inputmode="numeric" aria-label="Repetições série ${j+1}">${btn('serie',i+'-'+j,'✓','ico',s.ok)}</div>`).join('')}
   ${SEG.has(e.id)||x.e==='C'?'':painelAq(e,i)}<div class="g2">${btn('mais',i,'+ Série')}${btn('menos',i,'− Série')}</div>
@@ -1296,16 +1303,16 @@ document.addEventListener('click',ev=>{
   const[i,j]=v.split('-').map(Number),e=S.cur.ex[i],s=e.sets[j];
   s.ok=!s.ok;
   if(s.ok){
-   if(!s.r)s.r=String(s.ant||String(s.alvo).split('-')[0]);
-   checarRecorde(e,s);
+   const digitou=!!s.r;if(!s.r)s.r=String(s.ant||String(s.alvo).split('-')[0]);
+   checarRecorde(e,s);s.x=digitou?extra(e,s):0;
    const nx=e.sets[j+1];if(nx&&!nx.kg&&s.kg)nx.kg=e.tec==='piramide'?String(num(s.kg)+2.5):s.kg;
    const acabou=e.sets.every(x=>x.ok),prox=S.cur.ex.findIndex((x,k)=>k!==i&&x.sets.some(y=>!y.ok));
    // bi-set: alterna com o par sem descanso
    const par=e.tec==='biset'?S.cur.ex.map((x,k)=>k).filter(k=>S.cur.ex[k].tec==='biset'):[],p=par.indexOf(i),outro=p<0?-1:par[p%2?p-1:p+1]??-1;
    const vaiPar=outro>=0&&S.cur.ex[outro].sets.some(y=>!y.ok);
-   if(vaiPar){aberto=outro;if(p%2===0)S.rest=null;else descansar(TEC.biset.d,'Descanso do bi-set')}
-   else if(!acabou)descansar(cfg(e.id,e.tec).d,'Próxima: série '+(j+2));
-   else if(prox>=0){aberto=prox;descansar(Math.max(90,cfg(e.id,e.tec).d),'Próximo: '+X[S.cur.ex[prox].id].n)}
+   if(vaiPar){aberto=outro;if(p%2===0)S.rest=null;else descansar(Math.max(cfg(e.id,'biset').d,cfg(S.cur.ex[outro].id,'biset').d)+Math.max(s.x,S.cur.ex[outro].sets[j]?.x||0),'Descanso do bi-set')}
+   else if(!acabou)descansar(cfg(e.id,e.tec).d+s.x,'Próxima: série '+(j+2));
+   else if(prox>=0){aberto=prox;descansar(Math.max(90,cfg(e.id,e.tec).d+s.x),'Próximo: '+X[S.cur.ex[prox].id].n)}
    else S.rest=null;
   }else S.rest=null;
  }
@@ -1613,7 +1620,7 @@ V.perfil=()=>{
  const p=pf();
  return perfilAntigo().replace('<section class="card"><div class="g3">',m=>`<section class="card"><label>Seu nome<input data-p="nome" value="${esc(S.perfil.nome||'')}" maxlength="40" autocomplete="given-name"></label></section>`+m)
  .replace('<section class="card"><h3>Aviso do descanso</h3>',m=>`<section class="card"><h3>Aparência</h3><small>Tema</small>${chips(TEMAS,v=>v===(p.tema||'escuro'),'ev-tema')}<small>Cor de destaque</small>${chips(Object.fromEntries(Object.entries(CORES).map(([k,c])=>[k,`<span class="bola" style="background:${c[1]}"></span>${c[0]}`])),v=>v===(p.cor||'cobalto'),'ev-cor')}<small>Letra</small>${chips({normal:'Normal',grande:'Grande'},v=>v===(p.letra||'normal'),'ev-letra')}</section>
- <section class="card"><h3>Tempo de descanso</h3><small>Padrão usa o tempo de cada técnica.</small>${chips({0:'Padrão',45:'45 s',60:'1 min',90:'1min30',120:'2 min',180:'3 min'},v=>v===String(p.desc||0),'ev-desc')}</section>`+m);
+ <section class="card"><h3>Tempo de descanso</h3><small>Automático ajusta pelo exercício, pela técnica e soma 30 s quando você não chega ao mínimo de repetições.</small>${chips({0:'Automático',45:'45 s',60:'1 min',90:'1min30',120:'2 min',180:'3 min'},v=>v===String(p.desc||0),'ev-desc')}</section>`+m);
 };
 function acaoPro(a,v,b){
  const p=pf();
