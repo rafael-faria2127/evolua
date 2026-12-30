@@ -793,16 +793,37 @@ const cardioSemana=()=>S.cardios.filter(c=>new Date(c.d+'T12:00')>=segunda()).re
 // ---------- aquecimento e anilhas ----------
 let aq=null,mes=0;
 const passoKg=v=>Math.round(v/2.5)*2.5;
-function anilhas(total){
- let r=(total-S.barraKg)/2;const out=[];
- if(r<0)return 'Carga menor que a barra ('+br(S.barraKg)+' kg).';
+// peso: nas barras digita-se cada lado (o app soma a barra); nos halteres, cada lado
+const BARRAS={20:'Olímpica 20 kg',15:'Olímpica menor 15 kg',12:'Barra reta média 12 kg',10:'Barra curta ou W 10 kg',8:'Barra W leve 8 kg',6:'Barra curta leve 6 kg',0:'Sem barra: digitar o peso total'};
+const SEMLADO=new Set(['frontalAnilha','svend','pescFlex','pescExt','pincaAnilha','wristRoller','abDecl','hiper45','remT','remLandmine','desenvLandmine','flexaoDiamInc']);
+const LEVE=new Set(['roscaBarra','roscaW','testa','punho','roscaInv','punhoAtras','rosca21','roscaW2','francesBarra','jmPress','roscaPegadaLarga','frontalBarra']);
+const usaBarra=id=>!SEMLADO.has(id)&&(X[id].e==='B'||(X[id].e==='M'&&/smith/i.test(X[id].n)));
+function barraDe(id){if(!usaBarra(id))return 0;const v=S.barras?.[id];return v!=null?v:LEVE.has(id)?10:X[id].e==='M'?15:S.barraKg||20}
+const UM=new Set(['remHalter','frances','agachaHalter','sumo','abHalter','pullover','supUnilateral','elevLatUni','elevLatCurv','pelvicaHalt','pantPeUniHalt','pantSentHalt','desenvUni','roscaConc','roscaScottH','francesUni','desvio','abObliqHalt','stiffUni','rotExtDeit','lateralIncl']);
+const doisHalt=id=>X[id].e==='H'&&!UM.has(id)&&!/unilateral/i.test(X[id].n);
+const kgTxt=v=>String(Math.round(v*100)/100).replace('.',',');
+const rotuloKg=id=>barraDe(id)||doisHalt(id)?'Kg cada lado':X[id].e==='H'?'Kg do halter':'Kg total';
+function kgCampo(id,kg){const b=barraDe(id);if(!b||kg===''||kg==null)return kg??'';const l=(num(kg)-b)/2;return l<0?'':kgTxt(l)}
+function kgTotal(id,v){const b=barraDe(id);return!b||String(v).trim()===''?v:String(Math.max(0,num(v))*2+b)}
+function totalTxt(id,kg){
+ const b=barraDe(id),v=num(kg);
+ if(b)return String(kg)===''?'':'Total: '+kgTxt(v)+' kg (barra '+b+(v>=b?' + '+kgTxt((v-b)/2)+' de cada lado':'')+')';
+ return doisHalt(id)&&v?'Total: '+kgTxt(v*2)+' kg ('+kgTxt(v)+' de cada lado)':'';
+}
+function trocarBarra(id,v){
+ const antes=barraDe(id);(S.barras||(S.barras={}))[id]=v;
+ if(antes&&v&&S.cur)S.cur.ex.filter(e=>e.id===id).forEach(e=>e.sets.forEach(s=>{if(s.kg!==''&&!s.ok)s.kg=String(Math.max(0,num(s.kg)-antes+v))}));
+}
+function anilhas(total,b){
+ let r=(total-b)/2;const out=[];
+ if(r<0)return 'Carga menor que a barra ('+br(b)+' kg).';
  for(const a of [25,20,15,10,5,2.5,1.25])while(r>=a-.001){out.push(br(a,2));r-=a}
  return (out.length?out.join(' + ')+' kg de cada lado':'Só a barra')+(r>.001?' (faltam '+br(r,2)+' kg por lado)':'');
 }
 function painelAq(e,i){
  if(aq!==i)return btn('aq',i,'Aquecimento e anilhas');
- const kg=num(e.sets.find(x=>!x.ok)?.kg||e.sets[0].kg),barra=X[e.id].e==='B';
- return `<div class="dica">${kg?`<div>Aquecimento para ${br(kg,2)} kg:</div>${[[.5,10],[.7,5],[.85,2]].map(([f,r])=>{const w=passoKg(kg*f);return `<div>${br(w)} kg × ${r}${barra?' · '+anilhas(w):''}</div>`}).join('')}${barra?`<div>Série valendo: ${anilhas(kg)}</div>`:''}`:'Digite a carga da primeira série e toque em atualizar.'}</div>${barra?`<label>Peso da barra (kg)<input data-barra value="${br(S.barraKg,2)}" inputmode="decimal"></label>`:''}<div class="g2">${btn('aqat',i,'Atualizar')}${btn('aq',i,'Fechar')}</div>`;
+ const kg=num(e.sets.find(x=>!x.ok)?.kg||e.sets[0].kg),barra=barraDe(e.id);
+ return `<div class="dica">${kg?`<div>Aquecimento para ${br(kg,2)} kg:</div>${[[.5,10],[.7,5],[.85,2]].map(([f,r])=>{const w=passoKg(kg*f);return `<div>${br(w)} kg × ${r}${barra?' · '+anilhas(w,barra):''}</div>`}).join('')}${barra?`<div>Série valendo: ${anilhas(kg,barra)}</div>`:''}`:'Digite a carga da primeira série e toque em atualizar.'}</div><div class="g2">${btn('aqat',i,'Atualizar')}${btn('aq',i,'Fechar')}</div>`;
 }
 // ---------- recordes ----------
 const rm=(kg,r)=>kg&&r&&r<=12?(r===1?kg:kg*(1+r/30)):0;
@@ -1202,9 +1223,10 @@ treino(){
  <div class="treino">${c.ex.map((e,i)=>{
   const x=X[e.id],feitas=e.sets.filter(s=>s.ok).length,ab=aberto===i,u=ultimo(e.id),sg=u&&sugestao(e.id,Object.assign(u.sets,{tec:u.tec}));
   return `<section class="card ex${feitas===e.sets.length?' feito':''}"><button class="cab" data-a="abre" data-v="${i}" aria-expanded="${ab}"><i>${feitas===e.sets.length?'✓':i+1}</i><span><b>${esc(x.n)}</b><small>${MUS[x.m]} · ${TEC[e.tec].n} · ${feitas}/${e.sets.length}</small></span></button>${setas('t',i,c.ex.length)}
-  ${ab?`${sg?`<div class="dica">Hoje: ${sg.txt}</div>`:''}<small>${TEC[e.tec].t}</small><small>⏱ Descanso: <b>${mmss(e.tec==='biset'?Math.max(...S.cur.ex.filter(y=>y.tec==='biset').reduce((a,y,k,l)=>{if(y===e){const o=l[k%2?k-1:k+1];a.push(y,o||y)}return a},[]).map(y=>cfg(y.id,'biset').d)):cfg(e.id,e.tec).d)}</b>${e.tec==='biset'?' depois do par':' entre as séries'}</small><button class="pega" data-a="det" data-v="${e.id}" aria-label="Ver onde pega">${corpoEx(e.id)}<span><b>Foco: ${partes(e.id).map(k=>PT[k]).join(', ')}</b>${secundarios(e.id).length?`<small>Ajuda também: ${secundarios(e.id).map(k=>PT[k]).join(', ')}</small>`:''}</span></button>
-  <div class="set th"><span>Série</span><span>Carga (kg)</span><span>${SEG.has(e.id)?'Segundos':'Repetições'}</span><span>Feito</span></div>
-  ${e.sets.map((s,j)=>`<div class="set"><b>${j+1}</b><input data-i="${i}" data-j="${j}" data-f="kg" value="${esc(s.kg)}" placeholder="kg" inputmode="decimal" aria-label="Carga série ${j+1}"><input data-i="${i}" data-j="${j}" data-f="r" value="${esc(s.r)}" placeholder="${esc(s.alvo)}${s.ant?' · '+esc(s.ant):''}" inputmode="numeric" aria-label="Repetições série ${j+1}">${btn('serie',i+'-'+j,'✓','ico',s.ok)}</div>`).join('')}
+  ${ab?`${sg?`<div class="dica">Hoje: ${sg.txt}${sg.kg&&barraDe(e.id)&&sg.kg>=barraDe(e.id)?' ('+kgTxt((sg.kg-barraDe(e.id))/2)+' de cada lado)':''}</div>`:''}<small>${TEC[e.tec].t}</small><small>⏱ Descanso: <b>${mmss(e.tec==='biset'?Math.max(...S.cur.ex.filter(y=>y.tec==='biset').reduce((a,y,k,l)=>{if(y===e){const o=l[k%2?k-1:k+1];a.push(y,o||y)}return a},[]).map(y=>cfg(y.id,'biset').d)):cfg(e.id,e.tec).d)}</b>${e.tec==='biset'?' depois do par':' entre as séries'}</small><button class="pega" data-a="det" data-v="${e.id}" aria-label="Ver onde pega">${corpoEx(e.id)}<span><b>Foco: ${partes(e.id).map(k=>PT[k]).join(', ')}</b>${secundarios(e.id).length?`<small>Ajuda também: ${secundarios(e.id).map(k=>PT[k]).join(', ')}</small>`:''}</span></button>
+  ${usaBarra(e.id)?`<label>Barra usada<select data-bar="${e.id}">${[20,15,12,10,8,6,0].map(k=>`<option value="${k}" ${k===barraDe(e.id)?'selected':''}>${BARRAS[k]}</option>`).join('')}</select></label>`:''}
+  <div class="set th"><span>Série</span><span>${rotuloKg(e.id)}</span><span>${SEG.has(e.id)?'Segundos':'Repetições'}</span><span>Feito</span></div>
+  ${e.sets.map((s,j)=>`<div class="set"><b>${j+1}</b><input data-i="${i}" data-j="${j}" data-f="kg" value="${esc(kgCampo(e.id,s.kg))}" placeholder="kg" inputmode="decimal" aria-label="Carga série ${j+1}"><input data-i="${i}" data-j="${j}" data-f="r" value="${esc(s.r)}" placeholder="${esc(s.alvo)}${s.ant?' · '+esc(s.ant):''}" inputmode="numeric" aria-label="Repetições série ${j+1}">${btn('serie',i+'-'+j,'✓','ico',s.ok)}</div><small id="tot-${i}-${j}">${totalTxt(e.id,s.kg)}</small>`).join('')}
   ${SEG.has(e.id)||x.e==='C'?'':painelAq(e,i)}<div class="g2">${btn('mais',i,'+ Série')}${btn('menos',i,'− Série')}</div>
   <label>Técnica deste exercício<select data-tec="${i}">${Object.entries(TECS).map(([k,n])=>`<option value="${k}" ${k===e.tec?'selected':''}>${n}</option>`).join('')}</select></label>
   <label>Anotações (ficam salvas para este exercício)<textarea data-nota="${e.id}" rows="2" placeholder="Ex.: banco no furo 3, pegada aberta">${esc(S.notas[e.id]||'')}</textarea></label>
@@ -1408,7 +1430,7 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('input',ev=>{
  const t=ev.target,d=t.dataset;
- if(d.f){S.cur.ex[d.i].sets[d.j][d.f]=t.value;save()}
+ if(d.f){const e=S.cur.ex[d.i],s=e.sets[d.j];s[d.f]=d.f==='kg'?kgTotal(e.id,t.value):t.value;if(d.f==='kg')$('#tot-'+d.i+'-'+d.j).textContent=totalTxt(e.id,s.kg);save()}
  else if(d.nota){S.notas[d.nota]=t.value;save()}
  else if(d.p){S.perfil[d.p]=t.value;save()}
  else if(d.nome!=null){editarSplit()[d.nome].n=t.value;save()}
@@ -1419,7 +1441,7 @@ document.addEventListener('change',ev=>{
  const t=ev.target;
  if(t.id==='evo'){evo=t.value;render()}
  else if(t.dataset.c){S.cardio[t.dataset.c]=t.dataset.c==='min'?+t.value:t.value;save();render()}
- else if(t.dataset.barra!=null){S.barraKg=Math.max(0,num(t.value));save();setTimeout(render,0)}
+ else if(t.dataset.bar){trocarBarra(t.dataset.bar,+t.value);save();render()}
  else if(t.id==='tcurta'){S.tempo=+t.value;save();render()}
  else if(t.dataset.tec!=null){
   const i=+t.dataset.tec,e=S.cur.ex[i],n=novoEx(e.id,t.value,e.sets.length);
