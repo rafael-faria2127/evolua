@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#0B0E13">
 <title>Evolua</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192-v2.png">
+<link rel="apple-touch-icon" href="icon-192-v2.png">
 <style>
 :root{--bg:#0B0E13;--card:#151A22;--line:#252D39;--tx:#F3F5F8;--mut:#98A3B3;--ac:#C6F432}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -1061,7 +1061,7 @@ function pararFora(){
 }
 function avisarFora(txt){
  if(document.hidden&&window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)
-  navigator.serviceWorker.ready.then(r=>r.showNotification('Descanso acabou!',{body:txt,tag:'descanso',renotify:true,icon:'icon-192.png',vibrate:[300,150,300]})).catch(()=>{});
+  navigator.serviceWorker.ready.then(r=>r.showNotification('Descanso acabou!',{body:txt,tag:'descanso',renotify:true,icon:'icon-192-v2.png',vibrate:[300,150,300]})).catch(()=>{});
 }
 function fora(){
  const r=S.rest;pararFora();if(S.fora===false||!r)return;
@@ -1071,7 +1071,7 @@ function fora(){
  let visto=-1,avisou=false;
  const mostrar=()=>{
   const resta=Math.max(0,Math.ceil(s-fa.currentTime));if(resta===visto)return;visto=resta;
-  if(ms)ms.metadata=new MediaMetadata({title:resta?'Descanso '+mmss(resta):'Descanso acabou!',artist:r.txt,album:'Evolua',artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'}]});
+  if(ms)ms.metadata=new MediaMetadata({title:resta?'Descanso '+mmss(resta):'Descanso acabou!',artist:r.txt,album:'Evolua',artwork:[{src:'icon-192-v2.png',sizes:'192x192',type:'image/png'}]});
   if(!resta&&!avisou){avisou=true;avisarFora(r.txt);tick()}
  };
  fa.ontimeupdate=mostrar;fa.onended=pararFora;mostrar();
