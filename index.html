@@ -1009,23 +1009,61 @@ function finalizar(){
 let alarme=null,fimAlarme=null;
 function toque(){
  if(navigator.vibrate)navigator.vibrate([200,100,200,100,200]);
- if(!S.som||!audio)return;
+ if(!S.som||!audio||(fa&&!fa.paused))return;
  if(audio.state==='suspended')audio.resume();
  [0,.13,.26,.39].forEach(t=>{const o=audio.createOscillator(),g=audio.createGain(),i=audio.currentTime+t;o.type='square';o.frequency.value=2048;g.gain.setValueAtTime(.5,i);o.connect(g).connect(audio.destination);o.start(i);o.stop(i+.08)});
 }
 function tocar(titulo){
- parar();toque();alarme=setInterval(toque,1000);fimAlarme=setTimeout(parar,60000);
+ parar(true);toque();alarme=setInterval(toque,1000);fimAlarme=setTimeout(parar,60000);
  $('#at').textContent=titulo;$('#alarme').hidden=false;
 }
-function parar(){clearInterval(alarme);clearTimeout(fimAlarme);alarme=null;if(navigator.vibrate)navigator.vibrate(0);const a=$('#alarme');if(a)a.hidden=true}
+function parar(deixa){if(deixa!==true&&foraFim&&foraFim<=Date.now())pararFora();clearInterval(alarme);clearTimeout(fimAlarme);alarme=null;if(navigator.vibrate)navigator.vibrate(0);const a=$('#alarme');if(a)a.hidden=true}
 let audio=null,trava=null;
 function prepararSom(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}}
 function bip(){if(navigator.vibrate)navigator.vibrate([300,150,300]);if(!S.som||!audio)return;[0,.25,.5].forEach(t=>{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g).connect(audio.destination);o.start(audio.currentTime+t);o.stop(audio.currentTime+t+.15)})}
 async function ligarTela(){try{if((S.cur||S.cardio.ini)&&navigator.wakeLock)trava=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){ligarTela();tick()}});
 function descansar(s,txt){S.rest={fim:Date.now()+s*1000,tot:s,txt};tick()}
+// cronômetro fora do app: um áudio do tamanho do descanso toca com a tela desligada,
+// aparece na notificação e na tela bloqueada e termina com os bipes
+let fa=null,foraFim=0,foraUrl='';
+function wav(s,som){
+ const hz=8000,n=(s+10)*hz,v=new DataView(new ArrayBuffer(44+n*2)),t=(o,x)=>[...x].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ t(0,'RIFF');v.setUint32(4,36+n*2,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,hz,true);v.setUint32(28,hz*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);t(36,'data');v.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++){const d=i/hz-s,f=d%1,bipa=som&&d>=0&&f<.52&&f%.13<.08;v.setInt16(44+i*2,bipa?(Math.floor(i/2)%2?16000:-16000):(i%80<40?2:-2),true)}
+ return new Blob([v.buffer],{type:'audio/wav'});
+}
+function pararFora(){
+ foraFim=0;if(!fa)return;
+ fa.ontimeupdate=fa.onended=null;fa.pause();fa.removeAttribute('src');fa.load();URL.revokeObjectURL(foraUrl);
+ if('mediaSession' in navigator){navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none'}
+}
+function avisarFora(txt){
+ if(document.hidden&&window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)
+  navigator.serviceWorker.ready.then(r=>r.showNotification('Descanso acabou!',{body:txt,tag:'descanso',renotify:true,icon:'icon-192.png',vibrate:[300,150,300]})).catch(()=>{});
+}
+function fora(){
+ const r=S.rest;pararFora();if(S.fora===false||!r)return;
+ const s=Math.ceil((r.fim-Date.now())/1000);if(s<1)return;
+ fa=fa||new Audio();foraUrl=URL.createObjectURL(wav(s,S.som));fa.src=foraUrl;foraFim=r.fim;
+ const ms='mediaSession' in navigator&&window.MediaMetadata?navigator.mediaSession:null;
+ let visto=-1,avisou=false;
+ const mostrar=()=>{
+  const resta=Math.max(0,Math.ceil(s-fa.currentTime));if(resta===visto)return;visto=resta;
+  if(ms)ms.metadata=new MediaMetadata({title:resta?'Descanso '+mmss(resta):'Descanso acabou!',artist:r.txt,album:'Evolua',artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'}]});
+  if(!resta&&!avisou){avisou=true;avisarFora(r.txt);tick()}
+ };
+ fa.ontimeupdate=mostrar;fa.onended=pararFora;mostrar();
+ if(ms){const pula=()=>{S.rest=null;pararFora();parar();save();tick()};['pause','stop'].forEach(a=>{try{ms.setActionHandler(a,pula)}catch(e){}})}
+ fa.play().then(()=>{if(ms)ms.playbackState='playing'}).catch(()=>{});
+}
+function sincFora(){
+ const r=S.rest;
+ if(r&&r.fim>Date.now()){if(r.fim!==foraFim)fora()}
+ else if(!r&&foraFim>Date.now()+500)pararFora();
+}
 function tick(){
- tickCardio();
+ tickCardio();sincFora();
  const el=$('#timer'),r=S.rest,s=r?Math.ceil((r.fim-Date.now())/1000):0;
  if(r&&s>0){el.hidden=false;$('#tn').textContent=mmss(s);$('#tt').textContent=r.txt;$('#tb').style.width=Math.min(100,s/r.tot*100)+'%'}
  else{if(r){if(r.fim>Date.now()-60000)tocar('Descanso acabou!');S.rest=null;save()}el.hidden=true}
@@ -1228,7 +1266,7 @@ perfil(){
  return head('Perfil')+cardConta()+`<section class="card"><div class="g3">${f('Idade','idade')}${f('Altura (cm)','altura')}${f('Peso (kg)','peso')}${f('Cintura (cm)','cintura')}${f('Pescoço (cm)','pescoco')}${f('Braço (cm)','braco')}</div></section>
  <div class="g3">${stat('IMC',h&&kg?br(kg/(h/100)**2):'—')}${stat('Gordura',v?br(g)+'%':'—')}${stat('Massa magra',v&&kg?br(kg*(1-g/100))+' kg':'—')}</div>
  <small>Gordura estimada pelo método da Marinha dos EUA (homens). Cintura medida na altura do umbigo.</small>
- <section class="card"><h3>Aviso do descanso</h3><div class="g2">${btn('som','',S.som?'Som ligado':'Som desligado','',S.som)}${btn('testar','','Testar alarme')}</div></section>
+ <section class="card"><h3>Aviso do descanso</h3><div class="g2">${btn('som','',S.som?'Som ligado':'Som desligado','',S.som)}${btn('testar','','Testar alarme')}${btn('fora','',S.fora===false?'Tela bloqueada: desligado':'Tela bloqueada: ligado','',S.fora!==false)}</div><small>Ligado, a contagem aparece na notificação e toca com a tela desligada. A música de outro app pode pausar durante o descanso.</small></section>
  <section class="card"><h3>Cópia de segurança</h3><small>${N.user?'Além da nuvem, você pode guardar um arquivo com seus dados.':'Sem login, os dados ficam só neste aparelho. Para passar ao PC, baixe aqui e restaure lá.'}</small><div class="g2">${btn('exportar','','Baixar cópia')}${btn('importar','','Restaurar')}</div><input type="file" id="arq" accept=".json" hidden></section>`;
 }
 };
@@ -1303,7 +1341,7 @@ document.addEventListener('click',ev=>{
   const[i,j]=v.split('-').map(Number),e=S.cur.ex[i],s=e.sets[j];
   s.ok=!s.ok;
   if(s.ok){
-   const digitou=!!s.r;if(!s.r)s.r=String(s.ant||String(s.alvo).split('-')[0]);
+   if(S.fora!==false&&window.Notification&&Notification.permission==='default')Notification.requestPermission();const digitou=!!s.r;if(!s.r)s.r=String(s.ant||String(s.alvo).split('-')[0]);
    checarRecorde(e,s);s.x=digitou?extra(e,s):0;
    const nx=e.sets[j+1];if(nx&&!nx.kg&&s.kg)nx.kg=e.tec==='piramide'?String(num(s.kg)+2.5):s.kg;
    const acabou=e.sets.every(x=>x.ok),prox=S.cur.ex.findIndex((x,k)=>k!==i&&x.sets.some(y=>!y.ok));
@@ -1350,6 +1388,7 @@ document.addEventListener('click',ev=>{
   filtro={m:S.meus[id].m,e:'',q:''};
  }
  else if(a==='som')S.som=!S.som;
+ else if(a==='fora'){S.fora=S.fora===false;if(!S.fora)pararFora();else if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}
  else if(a==='corrida'){
   const t=$('#corrida').value.trim();
   if(!/^\d{1,3}:[0-5]\d$/.test(t)){alert('Digite no formato min:seg, por exemplo 31:20.');return}
