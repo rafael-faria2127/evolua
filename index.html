@@ -177,6 +177,12 @@ nav button.sel{color:var(--tx)}nav button.sel svg{background:var(--ac);color:var
 .quatro{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px}.quatro .ordem{margin:0}.quatro>button{font-size:13px;min-height:40px}
 .passo{flex-wrap:wrap}.fx>span{min-width:0}.fx small{display:block}
 .fotobox{max-width:420px;margin:0 auto}#fotoc{width:100%;height:auto;aspect-ratio:9/16;border-radius:16px;border:1px solid var(--line)}.arq{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--line);border-radius:12px;font-weight:700;cursor:pointer;position:relative}.arq input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.salvar{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.salvo{border:1px solid var(--linha,rgba(128,128,128,.25));border-radius:14px;padding:12px;margin-top:10px}
+.salvo.uso{border-color:var(--ac,#3D74F5);box-shadow:0 0 0 1px var(--ac,#3D74F5) inset}
+.salvo .linha>span:first-child{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.salvo .linha>button{flex:0 0 auto;width:auto;min-height:48px;min-width:80px}
+.salvo summary{min-height:48px}
 </style>
 </head>
 <body>
@@ -331,7 +337,8 @@ const PADRAO={
 };
 PADRAO[7]=[...PADRAO[6],['Leve: abdômen e lombar',['abdomen','lombar','pant']]];
 const KEY='treino-v1';
-const base=()=>({v:2,perfil:{idade:'',altura:'',peso:'',cintura:'',pescoco:'',braco:''},dias:4,semanas:8,barraKg:20,curta:null,cardios:[],cardio:{tipo:'Esteira',tec:'mod',min:15,ini:0},tempo:45,tec:'hiper',eq:['H','B','P','M','C'],splits:{},hist:[],corridas:[],pesos:[],notas:{},meus:{},cur:null,rest:null,som:true});
+const base=()=>({v:2,perfil:{idade:'',altura:'',peso:'',cintura:'',pescoco:'',braco:''},dias:4,semanas:8,barraKg:20,curta:null,cardios:[],cardio:{tipo:'Esteira',tec:'mod',min:15,ini:0},tempo:45,tec:'hiper',eq:['H','B','P','M','C'],splits:{},salvos:[],hist:[],corridas:[],pesos:[],notas:{},meus:{},cur:null,rest:null,som:true});
+function limpaSplit(sp){return sp.map(d=>{const r={n:String(d.n||'').slice(0,60),m:(d.m||[]).filter(m=>MUS[m])};if(d.desde)r.desde=String(d.desde);if(d.ex)r.ex=d.ex.filter(e=>X[e.id]&&TEC[e.tec]).map(e=>({id:e.id,tec:e.tec,s:Math.min(8,Math.max(1,+e.s||3))}));return r})}
 function migrar(o){
  const s=Object.assign(base(),o||{});
  Object.entries(s.meus||{}).forEach(([id,m])=>{if(MUS[m.m]&&EQ[m.e])X[id]={n:String(m.n),m:m.m,e:m.e,c:0,p:['Exercício criado por você. Use as anotações para lembrar a execução.']}});
@@ -342,6 +349,7 @@ function migrar(o){
  }
  if(s.cur)s.cur.ex=s.cur.ex.filter(e=>X[e.id]&&TEC[e.tec]);
  Object.values(s.splits||{}).forEach(sp=>sp.forEach(d=>{if(d.ex)d.ex=d.ex.filter(e=>X[e.id]&&TEC[e.tec]).map(e=>({id:e.id,tec:e.tec,s:Math.min(8,Math.max(1,+e.s||3))}))}));
+ s.salvos=(s.salvos||[]).filter(t=>t&&t.id&&Array.isArray(t.split)&&t.split.length===+t.dias).map(t=>({...t,dias:+t.dias,nome:String(t.nome||'Treino').slice(0,60),split:limpaSplit(t.split)}));
  s.v=2;return s;
 }
 const ESP={supIncl:'pSup',supInclBarra:'pSup',crossBaixo:'pSup',flexaoIncl:'pSup',cross:'pInf',remCurvada:'meio',remT:'meio',remMaq:'meio',remPolia:'meio',remElast:'meio',remHalter:'dorsal',lateral:'oLat',lateralPolia:'oLat',lateralMaq:'oLat',lateralMoch:'oLat',invertido:'oPost',facePull:'oPost',invMaq:'oPost',martelo:'braq',frances:'tLongo',francesPolia:'tLongo',testa:'tLongo',lenhador:'obliq',abHalter:'obliq',pranchaLat:'obliq',bicicleta:'obliq',adutora:'adut',pant:'soleo'};
@@ -541,7 +549,38 @@ const RAROS=new Set(EXTRAS);
 TEC.along={n:'Alongado + parciais',s:3,r:['8-12'],d:90,t:'Desça até alongar bem o músculo. Na última série, ao falhar, faça parciais na metade alongada.'};
 const P=(s,t='hiper')=>ids=>ids.split(' ').map(id=>[id,s,t]);
 const s3=P(3),s2=P(2),f3=P(3,'forca'),d2=P(2,'drop'),b3=P(3,'biset'),a3=P(3,'along'),r3=P(3,'rp');
+const L=t=>t.split(' ').map(x=>{const[id,s]=x.split(':');return[id,+s,'hiper']});
 const PROG=[
+ {id:'h3full',n:'Hipertrofia 3× · Corpo todo',tec:'Cada músculo até 3 vezes por semana',ev:'Três dias com o corpo todo. Boa opção para semanas corridas.',d:[
+  ['Corpo todo A',L('agacha:3 supIncl:3 puxAberta:3 mesa:3 lateralPolia:3 roscaPolia:2 corda:2 pantLeg:3 abInfra:2')],
+  ['Corpo todo B',L('stiff:3 supReto:3 remPolia:3 leg:3 desenv:2 invertido:2 martelo:2 francesPolia:2 abPolia:2')],
+  ['Corpo todo C',L('pelvica:3 cross:3 puxFechada:3 extens:3 flexCad:3 lateralPolia:2 encolh:2 pant:3 hiper45:2')]]},
+ {id:'h3ppl',n:'Hipertrofia 3× · Empurrar, pernas e puxar',tec:'Cada músculo 1 vez por semana',ev:'Sessões por movimento. Menos frequência que o corpo todo.',d:[
+  ['Empurrar',L('supIncl:3 supReto:3 cross:3 desenv:3 lateralPolia:3 corda:3 francesPolia:2')],
+  ['Pernas e abdômen',L('agacha:3 leg:3 stiff:3 mesa:3 extens:2 pelvica:3 pantLeg:3 abInfra:3')],
+  ['Puxar',L('puxAberta:3 remPolia:3 puxFechada:3 invertido:3 encolh:2 roscaPolia:3 martelo:2')]]},
+ {id:'h4ul',n:'Hipertrofia 4× · Superior e inferior',tec:'Cada músculo cerca de 2 vezes por semana',ev:'O plano principal: dois treinos de superior e dois de inferior.',d:[
+  ['Superior A',L('supIncl:3 supReto:2 puxAberta:3 remPolia:2 lateralPolia:2 roscaPolia:2 corda:2 encolh:2')],
+  ['Inferior A',L('agacha:3 leg:2 mesa:3 extens:2 pelvica:3 adutora:2 pantLeg:3 abInfra:2')],
+  ['Superior B',L('cross:2 puxFechada:2 remPoliaUni:2 desenv:2 invertido:2 martelo:2 francesPolia:2 punhoHalt:2')],
+  ['Inferior B',L('stiff:3 flexCad:2 extens:2 coicePolia:3 abdPolia:2 pant:3 abPolia:2 hiper45:2')]]},
+ {id:'h4gr',n:'Hipertrofia 4× · Por grupos',tec:'Um foco por dia',ev:'Costas com bíceps, peito com tríceps, pernas e ombro com abdômen.',d:[
+  ['Costas e bíceps',L('puxAberta:3 remPolia:3 puxFechada:3 remPoliaUni:2 roscaPolia:3 martelo:2 pant:3 abInfra:2')],
+  ['Peito e tríceps',L('supIncl:3 supReto:3 cross:3 corda:3 francesPolia:3')],
+  ['Pernas completas',L('agacha:3 leg:3 stiff:3 mesa:3 extens:3 pelvica:3 pantLeg:3')],
+  ['Ombro e abdômen',L('desenv:3 lateralPolia:3 invertido:3 encolh:2 abPolia:3 abInfra:2')]]},
+ {id:'h5mix',n:'Hipertrofia 5× · Superior, inferior e movimentos',tec:'Cada músculo cerca de 2 vezes por semana',ev:'Dois dias de superior e inferior, depois empurrar, puxar e pernas.',d:[
+  ['Superior',L('supReto:3 puxAberta:3 desenv:2 remPolia:3 roscaPolia:2 corda:2')],
+  ['Inferior',L('agacha:3 stiff:3 extens:2 mesa:3 pantLeg:3 abInfra:3')],
+  ['Empurrar',L('supIncl:3 cross:3 lateralPolia:3 francesPolia:2 frontalAnilha:2')],
+  ['Puxar',L('puxFechada:3 remPoliaUni:3 invertido:3 encolh:2 martelo:2 punhoHalt:2')],
+  ['Pernas e glúteos',L('leg:3 pelvica:3 flexCad:3 abdPolia:2 adutora:2 pant:3 abPolia:2')]]},
+ {id:'h5foco',n:'Hipertrofia 5× · Um foco por dia',tec:'Sessões mais curtas',ev:'Um grupo por dia. Treinos curtos, cinco idas na semana.',d:[
+  ['Peito e tríceps',L('supIncl:3 supReto:3 cross:3 corda:3 francesPolia:2')],
+  ['Costas e bíceps',L('puxAberta:3 remPolia:3 puxFechada:3 roscaPolia:3 martelo:2')],
+  ['Quadríceps e panturrilha',L('agacha:3 leg:3 extens:3 adutora:2 pantLeg:3 pant:3')],
+  ['Ombro e abdômen',L('desenv:3 lateralPolia:3 invertido:3 encolh:2 abInfra:3 abPolia:2')],
+  ['Posterior, glúteos e braços',L('stiff:3 mesa:3 pelvica:3 coicePolia:2 martelo:2 corda:2 hiper45:2')]]},
  {id:'full3',n:'Corpo todo 3×',tec:'Volume tradicional',ev:'Treina cada músculo 3 vezes por semana. Bom ponto de partida.',d:[
   ['Corpo todo A',[...s3('agacha supReto puxAberta mesa lateral'),...s2('roscaIncl francesPolia pant abPernas')]],
   ['Corpo todo B',[...s3('leg supIncl remCurvada stiff desenvMaq'),...s2('facePull martelo tricBarraPolia pantPe prancha')]],
@@ -584,14 +623,54 @@ const PROG=[
 const itensProg=p=>p.d.flatMap(([,l])=>l.map(([id,s])=>({id,s})));
 function aplicarProg(id){
  const p=PROG.find(x=>x.id===id),n=p.d.length;
- if(!confirm('Usar "'+p.n+'"? Ele substitui o plano de '+n+' dias. Dá para desfazer depois.'))return;
+ if(!confirm('Usar "'+p.n+'"? Seu plano atual fica guardado em Meus treinos salvos.'))return;
+ guardarAtual();
  S.anterior={dias:S.dias,n,split:S.splits[n]?JSON.parse(JSON.stringify(S.splits[n])):null};
  S.dias=n;S.splits[n]=p.d.map(([nome,l])=>({n:nome,m:[...new Set(l.map(([i])=>X[i].m))],desde:hoje(),ex:l.map(([i,s,tec])=>({id:i,tec,s}))}));
  S.curta=null;toast('Plano aplicado: '+p.n);
 }
 function desfazerProg(){const a=S.anterior;if(!a)return;if(a.split)S.splits[a.n]=a.split;else delete S.splits[a.n];S.dias=a.dias;S.anterior=null}
+let progDias=0;
 function cardProg(){
- return `<section class="card"><h3>Treinos sugeridos com técnicas estudadas</h3><small>Modelos montados para este app a partir do que os estudos indicam. Nenhuma técnica vence sempre; a constância pesa mais.</small>${S.anterior?btn('desfazer','','↩ Desfazer: voltar ao plano anterior'):''}${PROG.map(p=>`<details><summary>${p.n} <small>· ${p.tec}</small></summary><small>${p.ev}</small>${p.d.map(([n,l])=>`<p><b>${n}</b><br><small>${l.map(([i,s])=>esc(X[i].n)+' '+s+'×').join(' · ')}</small></p>`).join('')}${btn('prog',p.id,'Usar este plano','on')}</details>`).join('')}</section>`;
+ const tot=[...new Set(PROG.map(p=>p.d.length))].sort(),n=tot.includes(progDias)?progDias:tot.includes(S.dias)?S.dias:4;
+ return `<section class="card"><h3>Treinos prontos</h3><small>Escolha quantos dias você vai treinar. Nenhuma técnica vence sempre; a constância pesa mais.</small><div class="chips">${tot.map(t=>btn('progdias',t,t+' dias','chip',t===n)).join('')}</div>${S.anterior?btn('desfazer','','↩ Desfazer: voltar ao plano anterior'):''}${PROG.filter(p=>p.d.length===n).map(p=>`<details data-k="pg-${p.id}"><summary>${p.n} <small>· ${p.tec}</small></summary><small>${p.ev}</small>${p.d.map(([nome,l])=>`<p><b>${nome}</b> <small>· ≈ ${duracaoDe(l)} min</small><br><small>${l.map(([i,q])=>esc(X[i].n)+' '+q+'×').join(' · ')}</small></p>`).join('')}<div class="g2">${btn('prog',p.id,'Usar este plano','on')}${btn('progsalva',p.id,'Só guardar')}</div></details>`).join('')}</section>`;
+}
+const duracaoDe=l=>Math.round(l.reduce((a,[id,q,tec])=>a+custo(id,tec)/cfg(id,tec).s*q,0)/60);
+
+/* ===== Meus treinos salvos ===== */
+const copia=o=>JSON.parse(JSON.stringify(o));
+const assina=(dias,sp)=>JSON.stringify([dias,sp.map(d=>[d.n,(d.ex||[]).map(e=>[e.id,e.tec,e.s])])]);
+const temFixo=sp=>sp.some(d=>d.ex&&d.ex.length);
+const emUso=()=>{const a=assina(S.dias,split());return S.salvos.find(t=>assina(t.dias,t.split)===a)};
+const nExs=sp=>sp.reduce((a,d)=>a+(d.ex?d.ex.length:0),0);
+function novoSalvo(nome,dias,sp){const t={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome:nome.slice(0,60),dias,split:copia(sp),ts:Date.now(),up:Date.now()};S.salvos.push(t);return t}
+const nomePadrao=()=>'Plano de '+S.dias+(S.dias>1?' dias':' dia')+' ('+data(hoje())+')';
+/* antes de trocar, nada se perde */
+function guardarAtual(){if(temFixo(split())&&!emUso())novoSalvo(nomePadrao(),S.dias,split())}
+function salvarPlano(nome){
+ if(!temFixo(split())){alert('Monte pelo menos um dia antes de salvar.');return}
+ const ja=emUso();if(ja){toast('Este plano já está salvo como "'+ja.nome+'".');return}
+ novoSalvo(nome.trim()||nomePadrao(),S.dias,split());toast('Treino salvo.');
+}
+function usarSalvo(id){
+ const t=S.salvos.find(x=>x.id===id);if(!t)return;
+ if(S.cur&&!confirm('Há um treino em andamento. Ele continua aberto; o novo plano vale para os próximos. Trocar?'))return;
+ guardarAtual();S.dias=t.dias;S.splits[t.dias]=copia(t.split);S.curta=null;S.anterior=null;ger=null;prev=null;toast('Agora em uso: '+t.nome);
+}
+function acaoSalvo(a,v){
+ const t=S.salvos.find(x=>x.id===v);
+ if(a==='sv-salvar')salvarPlano($('#nome-salvo')?.value||'');
+ else if(a==='sv-usar')usarSalvo(v);
+ else if(!t)return;
+ else if(a==='sv-renomear'){const n=(prompt('Novo nome:',t.nome)||'').trim();if(n){t.nome=n.slice(0,60);t.up=Date.now()}}
+ else if(a==='sv-atualizar'){if(!temFixo(split())){alert('O plano atual está vazio.');return}if(!confirm('Substituir "'+t.nome+'" pelo plano que está em uso agora?'))return;t.dias=S.dias;t.split=copia(split());t.up=Date.now();toast('Treino atualizado.')}
+ else if(a==='sv-apagar'){if(!confirm('Apagar "'+t.nome+'" dos salvos? O plano em uso não muda.'))return;apagarItem('salvos',CH.salvos(t));abertos.delete('sv-'+v)}
+}
+function cardSalvos(){
+ const uso=emUso(),cheio=temFixo(split());
+ return `<section class="card" id="salvos"><div class="linha"><h3>Meus treinos salvos</h3><span class="tag">${S.salvos.length}</span></div>
+ ${cheio&&!uso?`<div class="salvar"><small>O plano em uso ainda não está salvo. Dê um nome e guarde.</small><input id="nome-salvo" maxlength="60" placeholder="${esc(nomePadrao())}" aria-label="Nome do treino"><button class="pri" data-a="sv-salvar">Salvar plano atual</button></div>`:''}
+ ${S.salvos.length?[...S.salvos].sort((a,b)=>(b===uso)-(a===uso)||b.up-a.up).map(t=>`<div class="salvo${t===uso?' uso':''}"><div class="linha"><span><b>${esc(t.nome)}</b><small>${t.dias} ${t.dias>1?'dias':'dia'} por semana · ${nExs(t.split)} exercícios</small></span>${t===uso?'<span class="tag">Em uso</span>':btn('sv-usar',t.id,'Usar','mini on')}</div>${dobra('sv-'+t.id,'Ver e editar','',`<div class="stack">${t.split.map((d,i)=>`<p><b>Dia ${i+1} · ${esc(d.n)}</b><br><small>${d.ex&&d.ex.length?d.ex.map(e=>esc(X[e.id].n)+' '+e.s+'×').join(' · '):'Sem treino fixo'}</small></p>`).join('')}<div class="g2">${btn('sv-renomear',t.id,'Renomear')}${btn('sv-atualizar',t.id,'Atualizar com o atual')}</div>${btn('sv-apagar',t.id,'Apagar')}</div>`)}</div>`).join(''):`<small>${cheio?'Depois de salvar, você troca de treino e volta quando quiser.':'Monte seus dias ou use um treino pronto. Depois salve aqui para voltar quando quiser.'}</small>`}</section>`;
 }
 let S=base();
 try{S=migrar(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
@@ -627,7 +706,9 @@ const nivel=id=>{const{m,c}=X[id];if(SEG.has(id))return 3;if(NIVEL[id]!=null)ret
 function cfg(id,tec){const t=TEC[tec];const c=tec==='forca'&&!X[id].c?t.iso:t;const d=DESC[tec][nivel(id)];return{...c,d:+S.prefs?.desc||(S.tempo<=30&&tec!=='forca'?Math.min(d,90):d)}}
 // esforço: se não chegou ao mínimo de repetições (falhou), descansa 30 s a mais
 const extra=(e,s)=>!S.prefs?.desc&&!SEG.has(e.id)&&num(s.r)<num(String(s.alvo).split('-')[0])?30:0;
-const alvoDe=(id,tec,j)=>SEG.has(id)?'30-60':cfg(id,tec).r[Math.min(j,cfg(id,tec).r.length-1)];
+/* faixas de repetição do plano de hipertrofia; o resto segue a técnica */
+const REPS={};[['10-12','roscaPolia corda leg mesa pelvica flexCad remPoliaUni martelo francesPolia'],['12-15','lateralPolia encolh extens adutora pantLeg abInfra cross invertido punhoHalt coicePolia abdPolia pant abPolia hiper45 frontalAnilha']].forEach(([r,l])=>l.split(' ').forEach(i=>REPS[i]=r));
+const alvoDe=(id,tec,j)=>SEG.has(id)?'30-60':tec==='hiper'&&REPS[id]?REPS[id]:cfg(id,tec).r[Math.min(j,cfg(id,tec).r.length-1)];
 function sugestao(id,sets){
  if(!sets||!sets.length)return null;
  const kg=Math.max(...sets.map(s=>s.kg||0));
@@ -1235,6 +1316,7 @@ const AJUDA=[
  ['extras','Aparência, favoritos e histórico',['Em <b>Perfil</b> você muda tema, cor, tamanho da letra e tempo de descanso.','Toque na <b>☆</b> para favoritar: o exercício aparece primeiro e entra mais nos treinos gerados.','Em <b>Evolução</b>, abra um treino do histórico para ver as séries, repetir ou apagar.','Em <b>Início → Ferramentas</b> há calculadora de carga máxima e cronômetro.']],
  ['montar','Montar e ajustar o treino',['Já tem um treino? Em <b>Início</b>, toque em <b>Já tenho meu treino</b> e digite ou cole os exercícios: o app reconhece o tipo e mostra o que falta.','<b>Subir</b> muda a ordem, <b>Trocar</b> sugere outro e <b>Tirar</b> remove.','<b>−</b> e <b>+</b> mudam o número de séries.','<b>+ Adicionar exercício</b> abre a lista completa.','O quadro de equilíbrio mostra o que está faltando ou sobrando.']],
  ['treinar','Durante o treino',['Toque no exercício para abrir as séries.','Digite a carga e as repetições e toque em <b>✓</b>: o descanso começa sozinho.','No alarme, toque em <b>Parar</b>. Deixe o volume de mídia alto e a tela ligada.','Ao terminar, toque em <b>Finalizar treino</b>. Sem isso ele não entra no histórico.']],
+ ['salvos','Guardar e trocar de treino',['Em <b>Plano</b>, monte seus dias e toque em <b>Salvar plano atual</b>.','Para voltar a um treino antigo, toque em <b>Usar</b> ao lado do nome.','Antes de trocar, o plano que ainda não foi salvo é guardado sozinho.','Em <b>Ver e editar</b> você renomeia, atualiza ou apaga.']],
  ['fixo','Treino fixo da semana',['Depois de gerar, escolha o dia em <b>Salvar como treino fixo</b>.','Em <b>Plano</b> você muda a ordem e o nome dos dias.','O app avisa quando for hora de trocar o treino.']],
  ['falta','Faltei ou vou menos dias',['Em <b>Início</b>, abra <b>Vou treinar menos dias</b>.','Escolha quantos dias consegue ir: o app junta o que falta.']],
  ['cardio','Cardio e corrida',['Em <b>Início</b>, abra <b>Cardio e corrida</b>.','Inicie o cronômetro ou registre um cardio que já fez.','Na corrida de 5 km, digite o tempo como 31:20.']],
@@ -1248,7 +1330,7 @@ function topicos(){
  return l.map(([k,t,p])=>dobra('aj-'+k,t,'',`<ol>${p.map(x=>`<li>${x}</li>`).join('')}</ol>`,!!q)).join('')||'<div class="card vazio">Nada encontrado. Tente outra palavra.</div>';
 }
 const guia=()=>!S.guia&&!S.hist.length?`<section class="card guia"><h3>👋 Primeira vez aqui?</h3><ol><li>Escolha seus dias em <b>Plano</b>.</li><li>Toque em <b>Montar treino de hoje</b>.</li><li>Marque <b>✓</b> em cada série e finalize.</li></ol><div class="g2">${btn('ir','ajuda','Como usar')}${btn('entendi','','Entendi','on')}</div>${!N.user&&N.estado==='pronto'?btn('entrar','','Já usa o app? Entrar com Google','link')+ajudaLogin():''}</section>`:'';
-const AJ_TELA={montar:'montar',resumo:'evolucao',hoje:'comecar',gerar:'montar',treino:'treinar',plano:'fixo',evolucao:'evolucao',perfil:'dados'};
+const AJ_TELA={montar:'montar',resumo:'evolucao',hoje:'comecar',gerar:'montar',treino:'treinar',plano:'salvos',evolucao:'evolucao',perfil:'dados'};
 const PAI={ferramentas:'hoje',montar:'hoje',gerar:'hoje',treino:'hoje',resumo:'hoje'};
 function orientar(){
  const app=$('#app'),h1=app.querySelector('h1');
@@ -1381,7 +1463,7 @@ hoje(){
  guia()+`<div class="cols"><div class="stack">
  ${ct?`<section class="hero"><span>Semana ajustada</span><h2>${esc(ct.nome)}</h2><p>${ct.ex.length} exercícios</p>${btn('ccomecar',ci,'▶ Começar treino')}</section>`:`<section class="hero"><span>Treino de hoje, dia ${i+1} de ${S.dias}</span><h2>${esc(d.n)}</h2><p>${d.m.map(m=>MUS[m]).join(' · ')}</p>${d.ex&&d.ex.length?btn('comecar',i,'▶ Começar meu treino fixo')+btn('abrir',i,'Ver ou editar'):btn('abrir',i,'Montar treino de hoje')}</section>`}
  <section class="card"><div class="linha"><b>Sua semana</b><b>${n} de ${S.dias} treinos</b></div>${barra(n/S.dias*100)}<small>Semanas seguidas: ${sequencia()} · Total de treinos: ${S.hist.length}</small>${temSemana()?btn('compartilhar','','Compartilhar minha semana','mini'):''}</section>${cardAvisos()}
- ${btn('ir','montar','Já tenho meu treino: montar')}<button data-a="livre">Escolher os músculos na hora</button></div>
+ ${btn('ir','plano',emUso()?'Treino em uso: '+esc(emUso().nome)+' · trocar':'Meus treinos salvos')}${btn('ir','montar','Já tenho meu treino: montar')}<button data-a="livre">Escolher os músculos na hora</button></div>
  <div class="stack">
  ${dobra('ordem','Ordem da semana',sp.length+' dias',`<section class="card">${sp.map((t,k)=>btn('abrir',k,(k+1)+'. '+esc(t.n),'dia',k===i)).join('')}${btn('ir','plano','Mudar ordem','mini')}</section>`)}
  ${dobra('sug','Semana sugerida','Do mais parado ao mais recente',cardSugerida())}
@@ -1438,10 +1520,10 @@ det(){
 },
 plano(){
  return head('Meu plano','Escolha os dias, mude a ordem com ↑ ↓ e toque nos músculos para personalizar.')+
- btn('ir','montar','✍️ Montar com meus exercícios')+`<section class="card"><h3>Dias de treino por semana</h3>${chips(DIAS,v=>v==S.dias,'dias')}</section>
+ btn('ir','montar','✍️ Montar com meus exercícios')+cardSalvos()+`<section class="card"><h3>Dias de treino por semana</h3>${chips(DIAS,v=>v==S.dias,'dias')}</section>
  <div class="grade">${split().map((d,i)=>`<section class="card"><div class="linha"><h3>Dia ${i+1}</h3><div class="acoes">${i?btn('dsobe',i,'↑','ico'):''}${i<S.dias-1?btn('ddesce',i,'↓','ico'):''}${btn('abrir',i,'Treinar','mini')}</div></div><input data-nome="${i}" value="${esc(d.n)}" aria-label="Nome do dia ${i+1}">${d.ex&&d.ex.length?`<div class="fixo"><b>Treino fixo desde ${data(d.desde)}</b>${d.ex.map((e,j)=>`<div class="linha fx"><span>${esc(X[e.id].n)}<small>${e.s} séries</small></span>${setas('p'+i,j,d.ex.length)}</div>`).join('')}<div class="g2">${btn('abrir',i,'Editar')}${btn('apagarfixo',i,'Apagar fixo')}</div></div>`:''}${dobra('mus'+i,'Músculos do dia',d.m.map(m=>MUS[m]).join(', '),'<div class="chips">'+Object.entries(MUS).map(([k,n])=>btn('pm',i+':'+k,n,'chip',d.m.includes(k))).join('')+'</div>')}</section>`).join('')}</div>
  ${dobra('todos','Todos os músculos','Veja quais estão na sua semana',cardTodos())}
- ${dobra('prontos','Treinos prontos','8 programas com técnicas estudadas',cardProg())}
+ ${dobra('prontos','Treinos prontos',PROG.length+' modelos de 3 a 6 dias',cardProg())}
  ${dobra('equil','Equilíbrio e volume','Veja se falta ou sobra algum músculo',`<div class="stack">${Object.keys(volumePlano()).length?`<section class="card"><b>Séries por semana no plano fixo</b>${Object.entries(volumePlano()).sort((a,b)=>b[1]-a[1]).map(([m,n])=>`<div><div class="linha"><span>${MUS[m]}</span><b>${n}</b></div>${barra(n/20*100)}</div>`).join('')}</section>`:''}${balancoSemana()}</div>`)}
  ${dobra('troca','Aviso para trocar o treino','A cada '+S.semanas+' semanas',`<section class="card">${chips({6:'6 semanas',8:'8 semanas',10:'10 semanas',12:'12 semanas'},v=>v==S.semanas,'semanas')}</section>`)}
  ${S.base?btn('base','','Carregar meu treino base'):''}
@@ -1520,9 +1602,12 @@ document.addEventListener('click',ev=>{
  else if(a==='semanas')S.semanas=+v;
  else if(a==='prog')aplicarProg(v);
  else if(a==='desfazer')desfazerProg();
+ else if(a.startsWith('sv-'))acaoSalvo(a,v);
+ else if(a==='progdias')progDias=+v;
+ else if(a==='progsalva'){const p=PROG.find(x=>x.id===v),sp=p.d.map(([nome,l])=>({n:nome,m:[...new Set(l.map(([i])=>X[i].m))],desde:hoje(),ex:l.map(([i,q,tec])=>({id:i,tec,s:q}))}));if(S.salvos.some(t=>assina(t.dias,t.split)===assina(p.d.length,sp)))toast('Já está nos seus salvos.');else{novoSalvo(p.n,p.d.length,sp);toast('Guardado em Meus treinos salvos.')}}
  else if(a==='baldia'){if(!prev.includes(v))prev.push(v)}
  else if(a==='bal'){const[i,id]=v.split(':'),d=editarSplit()[i];d.ex=d.ex||[];if(!d.ex.some(e=>e.id===id))d.ex.push({id,tec:S.tec,s:3});d.desde=d.desde||hoje();if(!d.m.includes(X[id].m))d.m.push(X[id].m);toast('Adicionado no Dia '+(+i+1))}
- else if(a==='base'){if(!confirm('Substituir o plano de 4 dias pelo seu treino base?'))return;carregarBase()}
+ else if(a==='base'){if(!confirm('Carregar o treino base de 4 dias? Seu plano atual fica guardado em Meus treinos salvos.'))return;guardarAtual();carregarBase()}
  else if(a==='aq')aq=aq===+v?null:+v;
  else if(a==='aqat'){}
  else if(a==='mes')mes+=+v;
@@ -1776,7 +1861,7 @@ function aplicarVisual(){
  $('meta[name=theme-color]')?.setAttribute('content',claro?'#F3F4F6':'#0F1216');
 }
 // apagados ficam marcados para a nuvem não trazer de volta
-const CH={hist:i=>'h'+(i.ts||JSON.stringify(i)),pesos:i=>'p'+i.d,corridas:i=>'c'+i.d+i.t,cardios:i=>'k'+JSON.stringify(i)};
+const CH={hist:i=>'h'+(i.ts||JSON.stringify(i)),pesos:i=>'p'+i.d,corridas:i=>'c'+i.d+i.t,cardios:i=>'k'+JSON.stringify(i),salvos:i=>'s'+i.id};
 function apagarItem(lista,chave){const i=S[lista].findIndex(x=>CH[lista](x)===chave);if(i<0)return;(S.del||(S.del={}))[chave]=Date.now();S[lista].splice(i,1)}
 const xbtn=(lista,item,rot)=>`<button class="ico xis" data-a="ev-apagar" data-v="${lista}" data-k="${esc(CH[lista](item))}" aria-label="Apagar ${rot}">✕</button>`;
 // registrar de novo desfaz a marca de apagado
@@ -1914,7 +1999,7 @@ function mudou(){
  agendar(4000);
 }
 function agendar(ms){if(!N.user)return;clearTimeout(tmr);tmr=setTimeout(sincronizar,ms)}
-const temDados=s=>!!(s.hist.length||s.corridas.length||s.pesos.length||(s.cardios||[]).length||Object.keys(s.notas).length||Object.keys(s.meus).length||Object.keys(s.splits).length);
+const temDados=s=>!!(s.hist.length||s.corridas.length||s.pesos.length||(s.cardios||[]).length||Object.keys(s.notas).length||Object.keys(s.meus).length||Object.keys(s.splits).length||(s.salvos||[]).length);
 /* junta dois aparelhos sem perder registros; "a" vence nos ajustes */
 function juntar(a,b){
  const uni=(x=[],y=[],k)=>[...new Map([...y,...x].map(i=>[k(i),i])).values()].sort((p,q)=>String(p.ts||p.d).localeCompare(String(q.ts||q.d),undefined,{numeric:true}));
@@ -1923,6 +2008,7 @@ function juntar(a,b){
  r.corridas=uni(a.corridas,b.corridas,i=>i.d+i.t);
  r.cardios=uni(a.cardios,b.cardios,i=>JSON.stringify(i));
  r.pesos=uni(a.pesos,b.pesos,i=>i.d);
+ const sv=new Map();[...(b.salvos||[]),...(a.salvos||[])].forEach(t=>{const o=sv.get(t.id);if(!o||(t.up||0)>=(o.up||0))sv.set(t.id,t)});r.salvos=[...sv.values()];
  r.notas={...b.notas,...a.notas};r.meus={...b.meus,...a.meus};r.splits={...b.splits,...a.splits};
  r.perfil={...b.perfil};Object.entries(a.perfil||{}).forEach(([k,v])=>{if(v!==''||!(k in r.perfil))r.perfil[k]=v});
  r.cur=a.cur||b.cur;r.base=a.base||b.base;
