@@ -176,6 +176,7 @@ nav button.sel{color:var(--tx)}nav button.sel svg{background:var(--ac);color:var
 .ex{position:relative}.ex>.cab{padding-right:92px}.ex>.ordem{position:absolute;top:12px;right:10px}
 .quatro{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px}.quatro .ordem{margin:0}.quatro>button{font-size:13px;min-height:40px}
 .passo{flex-wrap:wrap}.fx>span{min-width:0}.fx small{display:block}
+.fotobox{max-width:420px;margin:0 auto}#fotoc{width:100%;height:auto;aspect-ratio:9/16;border-radius:16px;border:1px solid var(--line)}.arq{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--line);border-radius:12px;font-weight:700;cursor:pointer;position:relative}.arq input{position:absolute;inset:0;opacity:0;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1227,6 +1228,7 @@ const dobra=(k,titulo,sub,corpo,aberta)=>corpo?`<details class="dobra" data-k="$
 document.addEventListener('click',ev=>{const d=ev.target.closest('summary')?.parentElement,k=d?.dataset.k;if(k)d.open?abertos.delete(k):abertos.add(k)},true);
 const AJUDA=[
  ['comecar','Por onde começar',['Em <b>Plano</b>, escolha quantos dias você treina por semana.','Em <b>Início</b>, toque em <b>Montar treino de hoje</b>.','Escolha músculos, tempo, técnica e aparelhos e toque em <b>Gerar treino</b>.','Toque em <b>Começar treino</b> ou salve como treino fixo do dia.']],
+ ['foto','Foto para postar',['Ao finalizar o treino, toque em <b>Foto para postar</b>.','Toque em <b>Usar minha foto</b> para colocar sua imagem no fundo.','Toque em <b>Postar</b> para mandar ao Instagram ou WhatsApp. O peso do corpo e as medidas não aparecem.']],
  ['parado','Músculo parado e semana sugerida',['Um grupo sem treino há 7 dias ou mais aparece em <b>Músculo parado</b>.','Toque em <b>+ Colocar no fim</b> para somar até 2 exercícios, dando preferência aos que você mais faz.','Em <b>Início</b>, abra <b>Semana sugerida</b>: os treinos vêm do mais parado ao mais recente, no seu número de dias e tempo.']],
  ['palavras','Palavras da academia',['<b>Repetição:</b> fazer o movimento uma vez.','<b>Série:</b> um grupo de repetições seguidas, antes de descansar.','<b>Carga:</b> o peso usado.','<b>Porção ou cabeça:</b> parte de um músculo. O quadro de equilíbrio mostra quais ficaram de fora.','<b>Hipertrofia:</b> ganhar músculo. <b>Força:</b> levantar mais peso.','<b>Pirâmide:</b> sobe o peso e diminui as repetições.','<b>Drop-set:</b> ao não aguentar mais, baixa o peso e continua.','<b>Rest-pause:</b> pausa curta e mais algumas repetições.','<b>Bi-set:</b> dois exercícios seguidos sem descanso entre eles.','<b>Aquecimento:</b> séries leves antes do peso de verdade.']],
  ['estudos','De onde vêm as indicações',['O foco de cada exercício segue estudos de crescimento muscular quando existem; no resto, anatomia e prática comum.','Principais: Maeo (tríceps e posterior), Kinoshita (panturrilha), Plotkin (glúteo), Larsen (elevação lateral), Wolf (amplitude).','Muitos estudos são curtos e com iniciantes, então trate como tendência.','Amplitude completa e boa carga importam mais que o detalhe do exercício.','O app não substitui um profissional de educação física. Com dor ou problema de saúde, procure avaliação.']],
@@ -1291,7 +1293,7 @@ function textoSemana(){
  return l.join('\n');
 }
 const temSemana=()=>{const d=dadosSemana();return !!(d.treinos||d.cardio||d.corridas.length)};
-const cardSemana=()=>`<section class="card"><h3>Resumo da semana</h3>${temSemana()?`<p class="previa">${esc(textoSemana())}</p>${btn('compartilhar','','Compartilhar','on')}<small>Peso e medidas não entram no texto.</small>`:'<small>Finalize um treino ou registre um cardio para compartilhar sua semana.</small>'}</section>`;
+const cardSemana=()=>`<section class="card"><h3>Resumo da semana</h3>${temSemana()?`<p class="previa">${esc(textoSemana())}</p>${btn('compartilhar','','Compartilhar','on')}<small>Peso e medidas não entram no texto.</small>${S.hist.length?btn('foto','ult','Foto do último treino'):''}`:'<small>Finalize um treino ou registre um cardio para compartilhar sua semana.</small>'}</section>`;
 function copiar(t){
  const manual=()=>prompt('Copie o texto:',t);
  if(!navigator.clipboard){manual();return}
@@ -1302,11 +1304,73 @@ function compartilhar(){
  if(!navigator.share){copiar(t);return}
  navigator.share({text:t}).catch(e=>{if(e.name!=='AbortError')copiar(t)});
 }
+// ---------- foto final para postar ----------
+let fotoDe=null,fotoImg=null,fotoArq=null,fotoVolta='resumo',fotoVez=0;
+const melhor=sets=>sets.reduce((a,x)=>(x.kg||0)*1000+(x.r||0)>(a.kg||0)*1000+(a.r||0)?x:a,sets[0]);
+function recordesDe(h){
+ const i=S.hist.findIndex(x=>x.ts===h.ts),antes=i<0?S.hist:S.hist.slice(0,i),kg=a=>Math.max(0,...a.map(s=>s.kg||0)),r=a=>Math.max(0,...a.map(s=>s.r||0));
+ return new Set((h.ex||[]).filter(e=>{if(!e.sets?.length)return false;const p=antes.flatMap(x=>x.ex.filter(y=>y.id===e.id).flatMap(y=>y.sets||[]));return p.length&&(kg(e.sets)>kg(p)||(!kg(e.sets)&&r(e.sets)>r(p.filter(s=>!s.kg))&&p.some(s=>!s.kg)))}).map(e=>e.id));
+}
+function desenharFoto(){
+ const cv=document.getElementById('fotoc'),h=fotoDe;if(!cv||!h)return;
+ const W=1080,H=1920,c=cv.getContext('2d'),F='Barlow, sans-serif',FC='"Barlow Cond", Barlow, sans-serif';
+ cv.width=W;cv.height=H;
+ const rr=(x,y,w,a,r,cor)=>{c.fillStyle=cor;c.beginPath();c.roundRect(x,y,w,a,r);c.fill()};
+ const txt=(t,x,y,px,cor,peso=600,fam=F,max=W-160,al='left')=>{c.textAlign=al;c.fillStyle=cor;c.font=peso+' '+px+'px '+fam;if(c.measureText(t).width>max){while(t.length>3&&c.measureText(t+'…').width>max)t=t.slice(0,-1);t+='…'}c.fillText(t,x,y)};
+ if(fotoImg){
+  const k=Math.max(W/fotoImg.width,H/fotoImg.height),w=fotoImg.width*k,a=fotoImg.height*k;c.drawImage(fotoImg,(W-w)/2,(H-a)/2,w,a);
+ }else{const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1b2b52');g.addColorStop(.55,'#10141c');g.addColorStop(1,'#0b0d12');c.fillStyle=g;c.fillRect(0,0,W,H)}
+ const recs=recordesDe(h),todos=(h.ex||[]).filter(e=>X[e.id]&&e.sets?.length),lista=todos.slice(0,fotoImg?5:8),feitas=todos.reduce((a,e)=>a+e.sets.length,0);
+ // tudo ancorado embaixo, para o rosto aparecer na foto
+ const alt=lista.length*78+(todos.length>lista.length?60:0),topo=H-110-alt-40-190-230;
+ if(fotoImg){const g=c.createLinearGradient(0,topo-320,0,H);g.addColorStop(0,'rgba(8,10,14,0)');g.addColorStop(.3,'rgba(8,10,14,.82)');g.addColorStop(1,'rgba(8,10,14,.95)');c.fillStyle=g;c.fillRect(0,topo-320,W,H-topo+320);
+  const t=c.createLinearGradient(0,0,0,260);t.addColorStop(0,'rgba(8,10,14,.75)');t.addColorStop(1,'rgba(8,10,14,0)');c.fillStyle=t;c.fillRect(0,0,W,260)}
+ txt('EVOLUA',80,130,64,'#fff',700,FC);
+ txt(String(h.d||'').split('-').reverse().join('/'),W-80,128,40,'#c9d1e0',600,F,400,'right');
+ let y=fotoImg?topo:Math.max(330,Math.round((topo+200)/2));
+ txt('TREINO CONCLUÍDO',80,y,40,'#6f9bff',700);
+ let tp=104;c.font='700 '+tp+'px '+FC;while(tp>60&&c.measureText(h.t||'Treino').width>W-160){tp-=4;c.font='700 '+tp+'px '+FC}
+ txt(h.t||'Treino',80,y+110,tp,'#fff',700,FC,W-160);
+ y+=160;
+ [[(h.min||0)+' min','duração'],[String(feitas),'séries'],[br(h.vol||0,0)+' kg','peso total'],[String(recs.size),recs.size===1?'recorde':'recordes']].forEach(([v,n],i)=>{
+  const x=80+i*233;rr(x,y,215,160,24,'rgba(255,255,255,.10)');txt(v,x+107,y+78,54,'#fff',700,FC,195,'center');txt(n,x+107,y+126,30,'#b9c2d4',500,F,195,'center')});
+ y+=250;
+ lista.forEach(e=>{
+  const m=melhor(e.sets),val=(m.kg?kgTxt(m.kg)+' kg × ':'')+(m.r||0)+(SEG.has(e.id)?' s':''),rec=recs.has(e.id);
+  rr(80,y-30,10,40,5,rec?'#ffd166':'#3d73f5');
+  const dir=e.sets.length+'× · '+val;c.font='500 34px '+F;const ld=c.measureText(dir).width;
+  txt(X[e.id].n+(rec?' ★':''),112,y+5,40,rec?'#ffd166':'#eef1f7',600,F,W-80-ld-24-112);
+  txt(dir,W-80,y+5,34,'#b9c2d4',500,F,420,'right');y+=78;
+ });
+ if(todos.length>lista.length)txt('+ '+(todos.length-lista.length)+' exercício(s)',112,y+5,36,'#b9c2d4',500);
+ const seq=sequencia();
+ txt(naSemana()+' de '+S.dias+' treinos na semana'+(seq>1?' · '+seq+' semanas seguidas':''),W/2,H-60,34,'#8f9ab0',500,F,W-160,'center');
+ fotoArq=null;const vez=++fotoVez;cv.toBlob(b=>{if(b&&vez===fotoVez)fotoArq=new File([b],'treino-'+h.d+'.png',{type:'image/png'})},'image/png');
+}
+function abrirFoto(h,volta){if(!h){toast('Finalize um treino primeiro.');return}fotoDe=h;fotoImg=null;fotoArq=null;fotoVolta=volta;tab='foto'}
+function baixarFoto(){
+ if(!fotoArq){toast('A imagem ainda está sendo preparada.');return}const a=document.createElement('a');a.href=URL.createObjectURL(fotoArq);a.download=fotoArq.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function postarFoto(){
+ if(!fotoArq){toast('A imagem ainda está sendo preparada.');return}
+ if(navigator.canShare&&navigator.canShare({files:[fotoArq]}))navigator.share({files:[fotoArq]}).catch(e=>{if(e.name!=='AbortError')baixarFoto()});
+ else{baixarFoto();toast('Imagem baixada. Poste pela galeria.')}
+}
+document.addEventListener('change',async e=>{
+ if(e.target.id!=='fotoin'||!e.target.files[0])return;
+ try{fotoImg=await createImageBitmap(e.target.files[0]);desenharFoto()}catch(x){toast('Não consegui abrir essa foto. Escolha outra.')}
+ e.target.value='';
+});
 function porcTreino(){
  const itens=S.cur.ex.map(e=>({id:e.id,s:e.sets.length}));
  return `<section class="card">${LEGENDA}${analisar(itens,[...new Set(itens.map(e=>X[e.id].m))],1).map(l=>`<div class="bal"><b>${MUS[l.m]}</b>${listaPorc(l.porc)}${l.st!=='ok'&&l.id?`<small>Sugestão: ${esc(X[l.id].n)}</small>`:''}</div>`).join('')}</section>`;
 }
 const V={
+foto(){
+ if(!fotoDe)return head('Foto do treino','Finalize um treino primeiro.');
+ setTimeout(()=>(document.fonts?document.fonts.load('700 60px "Barlow Cond"').then(()=>document.fonts.load('600 40px Barlow')):Promise.resolve()).then(desenharFoto,desenharFoto),0);
+ return `<button class="mini" data-a="ir" data-v="${fotoVolta}">← Voltar</button>`+head('Foto para postar','Tire uma foto ou escolha da galeria, se quiser aparecer no fundo.')+`<div class="stack fotobox"><canvas id="fotoc" role="img" aria-label="Resumo do treino ${esc(fotoDe.t)}"></canvas><label class="arq">Usar minha foto<input id="fotoin" type="file" accept="image/*"></label>${btn('postar','','Postar','pri')}${btn('baixarfoto','','Salvar imagem')}</div>`;
+},
 ajuda(){
  return head('Como usar','Toque em um assunto para abrir.')+`<input id="busca-aj" type="search" placeholder="O que você quer fazer?" value="${esc(buscaAjuda)}" aria-label="Buscar na ajuda"><div class="stack" id="topicos">${topicos()}</div>`;
 },
@@ -1386,7 +1450,7 @@ plano(){
 resumo(){
  const r=resumo;
  return head('Treino concluído 💪',esc(r.t))+`<div class="g4">${stat('Duração',r.min+' min')}${stat('Séries',r.feitas)}${stat('Peso total levantado',br(r.vol,0)+' kg')}${stat('Recordes',r.rec)}</div>
- ${cardCardio()}<section class="card"><h3>Para a próxima</h3>${r.ex.map(e=>`<p><b>${esc(X[e.id].n)}:</b> ${sugestao(e.id,Object.assign(e.sets,{tec:e.tec})).txt}</p>`).join('')}</section>${r.dia!=null&&r.dias===S.dias?btn('fixarfeito','','Salvar como treino fixo do Dia '+(r.dia+1)):''}${btn('compartilhar','','Compartilhar minha semana')}<button class="pri" data-a="ir" data-v="hoje">Pronto</button>`;
+ ${cardCardio()}<section class="card"><h3>Para a próxima</h3>${r.ex.map(e=>`<p><b>${esc(X[e.id].n)}:</b> ${sugestao(e.id,Object.assign(e.sets,{tec:e.tec})).txt}</p>`).join('')}</section>${r.dia!=null&&r.dias===S.dias?btn('fixarfeito','','Salvar como treino fixo do Dia '+(r.dia+1)):''}${btn('foto','','📸 Foto para postar','pri')}${btn('compartilhar','','Compartilhar minha semana')}<button data-a="ir" data-v="hoje">Pronto</button>`;
 },
 evolucao(){
  const ids=[...new Set(S.hist.flatMap(h=>h.ex.map(e=>e.id)))];
@@ -1541,6 +1605,9 @@ document.addEventListener('click',ev=>{
   S.corridas.push({d:hoje(),t});
  }
  else if(a==='compartilhar'){compartilhar();return}
+ else if(a==='postar'){postarFoto();return}
+ else if(a==='baixarfoto'){baixarFoto();return}
+ else if(a==='foto')abrirFoto(v==='ult'?S.hist.at(-1):resumo,v==='ult'?'evolucao':'resumo');
  else if(a==='entendi')S.guia=1;
  else if(a==='como'){abertos.add('aj-'+v);buscaAjuda='';tab='ajuda'}
  else if(a==='entrar'){entrar();return}
