@@ -613,7 +613,7 @@ const hoje=()=>iso(new Date());
 const data=s=>String(s).split('-').reverse().slice(0,2).join('/');
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const split=()=>S.splits[S.dias]||PADRAO[S.dias].map(([n,m])=>({n,m:[...m]}));
-function proximo(){const u=[...S.hist].reverse().find(h=>h.dia!=null&&h.dias===S.dias);return u?(u.dia+1)%S.dias:0}
+function proximo(){return S.hist.length?semanaSugerida()[0]:0}
 function segunda(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
 const naSemana=()=>S.hist.filter(h=>new Date(h.d+'T12:00')>=segunda()).length;
 function sequencia(){const sem=new Set(S.hist.map(h=>{const d=new Date(h.d+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)}));let n=0,d=segunda();if(!sem.has(iso(d)))d.setDate(d.getDate()-7);while(sem.has(iso(d))){n++;d.setDate(d.getDate()-7)}return n}
@@ -1004,10 +1004,129 @@ function balancoDia(){
  const itens=prev.map(id=>({id,s:seriesDe(id)})),ms=[...new Set([...ger.m,...prev.map(id=>X[id].m)])];
  return `<section class="card"><h3>Equilíbrio deste treino</h3>${LEGENDA}${corpo([...new Set(prev.flatMap(partes))],[...new Set(prev.flatMap(secundarios))])}${analisar(itens,ms,3).map(x=>linhaBal(x,id=>btn('baldia',id,'+ '+esc(X[id].n),'sug'))).join('')}</section>`;
 }
+// ---------- músculo parado: sugere compensar e ordena a semana ----------
+const PARADO=7,GP={pernas:['Pernas',['quadri','posterior','gluteo']],costas:['Costas',['costas']],peito:['Peito',['peito']],ombro:['Ombro',['ombro']],biceps:['Bíceps',['biceps']],triceps:['Tríceps',['triceps']],abdomen:['Abdômen',['abdomen']]};
+const diasDesde=d=>Math.round((new Date(hoje()+'T12:00')-new Date(d+'T12:00'))/864e5);
+function semTreinar(ms){let u='';S.hist.forEach(h=>{if(h.d>u&&h.ex.some(e=>ms.includes(X[e.id]?.m)))u=h.d});return u?diasDesde(u):null}
+function musParados(){
+ if(!S.hist.length)return [];
+ const desde=diasDesde(S.hist.reduce((a,h)=>h.d<a?h.d:a,hoje())),plano=new Set(split().flatMap(d=>d.m));
+ return Object.entries(GP).filter(([,[,ms]])=>ms.some(m=>plano.has(m))).map(([k,[n,ms]])=>{const d=semTreinar(ms);return{k,n,ms,d:d??desde,nunca:d===null}}).filter(g=>g.d>=PARADO).sort((a,b)=>b.d-a.d||b.nunca-a.nunca);
+}
+const haQuanto=g=>g.nunca?'sem registro de treino':'há '+g.d+' dias';
+const cobre=(g,musc)=>g.ms.some(m=>musc.includes(m));
+const memoComp={};
+// os exercícios que a pessoa mais faz vêm primeiro: histórico, treino fixo, favoritos e treino base
+let freq=null,freqDe='';
+function vezes(id){
+ const k=S.hist.length+'|'+(S.hist.at(-1)?.ts||0);
+ if(k!==freqDe){freqDe=k;freq={};S.hist.forEach(h=>new Set(h.ex.map(e=>e.id)).forEach(i=>freq[i]=(freq[i]||0)+1))}
+ return freq[id]||0;
+}
+// favoritos, ocultos e treinos fixos mudam a sugestão
+const gosto=()=>JSON.stringify([S.prefs,S.splits]);
+function preferidos(m){
+ const fixos=new Set(Object.values(S.splits).flatMap(sp=>sp.flatMap(d=>(d.ex||[]).map(e=>e.id)))),base=new Set(BASE.flatMap(d=>d[1].map(e=>e[0])));
+ const nota=id=>vezes(id)*10+(fixos.has(id)?5:0)+(ehFav(id)?4:0)+(base.has(id)?3:0)+(X[id].c?1:0)-(RAROS.has(id)?2:0)-(X[id].e==='C'&&!['abdomen','lombar'].includes(m)?1:0);
+ return Object.keys(X).filter(id=>X[id].m===m&&S.eq.includes(X[id].e)&&!/Moch$/.test(id)&&!escondido(id)).sort((a,b)=>nota(b)-nota(a));
+}
+// dois exercícios do grupo parado; nas pernas, um de frente e um de trás da coxa
+function compensacao(g,fora){
+ const k=[g.k,S.eq.join(''),S.hist.length,hoje(),gosto()].join('|');
+ if(memoComp[k]&&!memoComp[k].some(id=>fora.includes(id)))return memoComp[k];
+ const ids=[];
+ (g.k==='pernas'?['quadri','posterior']:[g.ms[0],g.ms[0]]).forEach(m=>{
+  const l=preferidos(m).filter(id=>!fora.includes(id)&&!ids.includes(id)),ja=new Set(ids.flatMap(partes));
+  // o 2º pega outra parte do músculo, sem trocar um exercício seu por um que você nunca fez
+  const id=ids.length?l.find(id=>vezes(id)&&partes(id).some(p=>!ja.has(p)))||(l[0]&&vezes(l[0])?l[0]:l.find(id=>partes(id).some(p=>!ja.has(p)))||l[0]):l[0];
+  if(id)ids.push(id);
+ });
+ return memoComp[k]=ids;
+}
+function ultimaVez(id){
+ const u=ultimo(id);if(!u?.sets?.length)return 'Novo para você';
+ const b=u.sets.reduce((a,x)=>(x.kg||0)*1000+(x.r||0)>(a.kg||0)*1000+(a.r||0)?x:a,u.sets[0]);
+ return 'Última vez: '+(b.kg?kgTxt(b.kg)+' kg × ':'')+(b.r||0)+(SEG.has(id)?' s':' repetições')+'. Tente passar!';
+}
+const FRASE={pernas:'Base forte: é o treino que mais faz diferença no corpo todo.',costas:'Costas largas começam voltando a puxar.',peito:'Bora empurrar: o peito responde rápido quando volta.',ombro:'Ombro em dia deixa o tronco com mais presença.',biceps:'Duas puxadas boas e o braço sente de novo.',triceps:'É a maior parte do braço, vale o fechamento.',abdomen:'Poucos minutos no final e o abdômen volta ao jogo.'};
+// encaixa no tempo escolhido sem mexer nos exercícios de compensação
+function ajustarTempo(manter){
+ const cabe=()=>minutos()<=S.tempo*1.1;
+ [...prev].reverse().forEach(id=>{if(!cabe()&&!manter.includes(id)&&seriesDe(id)>3)ger.s[id]=3});
+ while(!cabe()){
+  const i=[...prev.keys()].reverse().find(i=>!manter.includes(prev[i])&&prev.filter(x=>X[x].m===X[prev[i]].m&&!manter.includes(x)).length>1);
+  if(i==null)break;prev.splice(i,1);
+ }
+}
+function juntarComp(k){
+ const g=musParados().find(x=>x.k===k);if(!g)return;
+ if(!prev&&ger.m.length)prev=gerar(ger.m,S.tempo,S.tec);
+ const c=compensacao(g,prev||[]);
+ if(!c.length){alert('Não há exercício de '+g.n+' com os aparelhos marcados.');return}
+ prev=[...(prev||[]),...c];c.forEach(id=>ger.s[id]=3);ger.m=[...new Set([...ger.m,...c.map(id=>X[id].m)])];ajustarTempo(c);
+}
+function cardParado(musc,acao){
+ const l=musParados();if(!l.length)return '';
+ if(S.cur&&acao==='mp-hoje'){acao='mp-fim';musc=S.cur.ex.map(e=>X[e.id].m)}
+ const usados=acao==='mp-fim'&&S.cur?S.cur.ex.map(e=>e.id):tab==='gerar'&&prev?prev:tab==='montar'?rasc().ex.map(e=>e.id):[];
+ const g=l.find(x=>!cobre(x,musc)),ids=g?compensacao(g,usados):[];
+ const onde=acao==='mp-fim'?'no fim deste treino':acao==='mp-montar'?'no fim do treino':'no fim do treino de hoje';
+ return `<section class="card aviso parado"><h3>Músculo parado</h3>${l.slice(0,3).map(x=>`<div class="linha"><span>${x.n}</span><b>${haQuanto(x)}</b></div>`).join('')}${g?ids.length?`<p><b>Fechamento de ${g.n}.</b> ${FRASE[g.k]}</p>${ids.map(id=>`${itemEx(id)}<small>3 séries · ${ultimaVez(id)}</small>`).join('')}${btn(acao,g.k,'+ Colocar '+onde,'pri')}`:`<small>Marque mais aparelhos para eu sugerir exercícios de ${g.n}.</small>`:'<small>✓ O treino de hoje já cuida do que está parado.</small>'}</section>`;
+}
+// dias que faltam na semana, do que está há mais tempo sem treino ao mais recente
+function semanaSugerida(){
+ const sp=split();let l=pendentes();if(!l.length)l=sp.map((_,i)=>i);
+ const nunca=S.hist.length?diasDesde(S.hist.reduce((a,h)=>h.d<a?h.d:a,hoje()))+1:0,dias={};
+ Object.entries(GP).forEach(([k,[,ms]])=>dias[k]=semTreinar(ms)??nunca);
+ const nota=sp.map(d=>{let ks=Object.keys(GP).filter(k=>GP[k][1].some(m=>d.m.includes(m)));if(ks.length>1)ks=ks.filter(k=>k!=='abdomen');return ks.length?ks.reduce((a,k)=>a+dias[k],0)/ks.length:-1});
+ const peso=i=>nota[i];
+ return l.sort((a,b)=>peso(b)-peso(a)||a-b);
+}
+const memoDia={};
+function treinoDoDia(i){
+ const d=split()[i];if(d.ex&&d.ex.length)return d.ex.map(e=>e.id);
+ const k=[i,d.m.join(),S.tempo,S.tec,S.eq.join(''),S.hist.length,S.dias,gosto()].join('|');
+ return memoDia[k]||(memoDia[k]=comOsMeus(gerar(d.m,S.tempo,S.tec)));
+}
+// troca os sorteados pelos que a pessoa mais faz no mesmo músculo (ou os do treino base)
+function comOsMeus(ids){
+ const usados=new Set(),base=new Set(BASE.flatMap(d=>d[1].map(e=>e[0])));
+ return ids.map(id=>{const l=preferidos(X[id].m),m=l.find(x=>vezes(x)&&!usados.has(x))||l.find(x=>base.has(x)&&!usados.has(x))||id;const r=usados.has(m)?l.find(x=>!usados.has(x)):m;if(r)usados.add(r);return r}).filter(Boolean);
+}
+function cardSugerida(){
+ if(!S.hist.length)return '<section class="card"><small>Depois do primeiro treino registrado, a ordem da semana aparece aqui.</small></section>';
+ const sp=split(),l=semanaSugerida(),r=restantes();
+ return `<div class="stack">${l.length>r&&r>0?`<div class="dica">Restam ${r} dia(s) nesta semana: faça primeiro os de cima.</div>`:''}${l.map((i,n)=>{
+  const d=sp[i],ids=treinoDoDia(i),g=Object.values(GP).filter(([,ms])=>ms.some(m=>d.m.includes(m))).map(([nm,ms])=>({n:nm,d:semTreinar(ms)})).sort((a,b)=>(b.d??999)-(a.d??999))[0];
+  return `<section class="card"><div class="linha"><h3>${n+1}º · ${esc(d.n)}</h3><span class="tag">${S.tempo} min</span></div><small>${g?g.n+': '+(g.d===null?'sem registro':g.d===0?'treinado hoje':'há '+g.d+' dia(s)'):''}</small><ul>${ids.map(id=>`<li>${esc(X[id].n)}</li>`).join('')}</ul>${btn('mp-dia',i,'Ver e treinar','mini')}</section>`}).join('')}</div>`;
+}
+function abrirDia(i){abrirGerador(i);if(!prev)prev=[...treinoDoDia(i)]}
+// "Montar treino de hoje" já abre com o treino sugerido, feito dos seus exercícios
+function sugerirHoje(){if(S.hist.length&&!prev)prev=[...treinoDoDia(ger.dia)]}
+function acaoParado(a,v){
+ if(a==='mp-fim'){
+  const g=musParados().find(x=>x.k===v);if(!g||!S.cur)return;
+  compensacao(g,S.cur.ex.map(e=>e.id)).forEach(id=>S.cur.ex.push(novoEx(id,S.tec,3)));
+  tab='treino';
+ }
+ else if(a==='mp-add')juntarComp(v);
+ else if(a==='mp-dia')abrirDia(+v);
+ else if(a==='mp-hoje'){
+  const ci=curtaAtiva()?.treinos.findIndex(t=>!t.feito)??-1;
+  if(ci>=0){const t=S.curta.treinos[ci];ger={dia:null,nome:'Semana curta: '+t.nome,m:[...new Set(t.ex.map(e=>X[e.id].m))],s:{},t:{},curta:ci};prev=t.ex.map(e=>e.id);t.ex.forEach(e=>{ger.s[e.id]=e.s;ger.t[e.id]=e.tec});tab='gerar'}
+  else abrirDia(proximo());
+  juntarComp(v);
+ }
+ else if(a==='mp-montar'){
+  const g=musParados().find(x=>x.k===v);if(!g)return;
+  rasc().tipo=tipoAtual();compensacao(g,rasc().ex.map(e=>e.id)).forEach(id=>poeEx(id,3));
+ }
+}
 const cardAvisos=()=>{const a=avisos();return a.length?`<section class="card aviso"><h3>Avisos</h3>${a.map(x=>`<p>⚠️ ${esc(x[1])}</p>`).join('')}</section>`:''};
 function iniciar(){
  if(S.cur&&!confirm('Existe um treino em andamento. Descartar e começar este?'))return;
  S.cur={nome:ger.nome,dia:ger.dia,dias:S.dias,ini:Date.now(),ex:prev.map(id=>novoEx(id,tecDe(id),seriesDe(id)))};
+ if(ger.curta!=null)S.cur.curta=ger.curta;
  S.rest=null;aberto=0;tab='treino';ligarTela();
 }
 function finalizar(){
@@ -1108,6 +1227,7 @@ const dobra=(k,titulo,sub,corpo,aberta)=>corpo?`<details class="dobra" data-k="$
 document.addEventListener('click',ev=>{const d=ev.target.closest('summary')?.parentElement,k=d?.dataset.k;if(k)d.open?abertos.delete(k):abertos.add(k)},true);
 const AJUDA=[
  ['comecar','Por onde começar',['Em <b>Plano</b>, escolha quantos dias você treina por semana.','Em <b>Início</b>, toque em <b>Montar treino de hoje</b>.','Escolha músculos, tempo, técnica e aparelhos e toque em <b>Gerar treino</b>.','Toque em <b>Começar treino</b> ou salve como treino fixo do dia.']],
+ ['parado','Músculo parado e semana sugerida',['Um grupo sem treino há 7 dias ou mais aparece em <b>Músculo parado</b>.','Toque em <b>+ Colocar no fim</b> para somar até 2 exercícios, dando preferência aos que você mais faz.','Em <b>Início</b>, abra <b>Semana sugerida</b>: os treinos vêm do mais parado ao mais recente, no seu número de dias e tempo.']],
  ['palavras','Palavras da academia',['<b>Repetição:</b> fazer o movimento uma vez.','<b>Série:</b> um grupo de repetições seguidas, antes de descansar.','<b>Carga:</b> o peso usado.','<b>Porção ou cabeça:</b> parte de um músculo. O quadro de equilíbrio mostra quais ficaram de fora.','<b>Hipertrofia:</b> ganhar músculo. <b>Força:</b> levantar mais peso.','<b>Pirâmide:</b> sobe o peso e diminui as repetições.','<b>Drop-set:</b> ao não aguentar mais, baixa o peso e continua.','<b>Rest-pause:</b> pausa curta e mais algumas repetições.','<b>Bi-set:</b> dois exercícios seguidos sem descanso entre eles.','<b>Aquecimento:</b> séries leves antes do peso de verdade.']],
  ['estudos','De onde vêm as indicações',['O foco de cada exercício segue estudos de crescimento muscular quando existem; no resto, anatomia e prática comum.','Principais: Maeo (tríceps e posterior), Kinoshita (panturrilha), Plotkin (glúteo), Larsen (elevação lateral), Wolf (amplitude).','Muitos estudos são curtos e com iniciantes, então trate como tendência.','Amplitude completa e boa carga importam mais que o detalhe do exercício.','O app não substitui um profissional de educação física. Com dor ou problema de saúde, procure avaliação.']],
  ['extras','Aparência, favoritos e histórico',['Em <b>Perfil</b> você muda tema, cor, tamanho da letra e tempo de descanso.','Toque na <b>☆</b> para favoritar: o exercício aparece primeiro e entra mais nos treinos gerados.','Em <b>Evolução</b>, abra um treino do histórico para ver as séries, repetir ou apagar.','Em <b>Início → Ferramentas</b> há calculadora de carga máxima e cronômetro.']],
@@ -1200,6 +1320,7 @@ hoje(){
  ${btn('ir','montar','Já tenho meu treino: montar')}<button data-a="livre">Escolher os músculos na hora</button></div>
  <div class="stack">
  ${dobra('ordem','Ordem da semana',sp.length+' dias',`<section class="card">${sp.map((t,k)=>btn('abrir',k,(k+1)+'. '+esc(t.n),'dia',k===i)).join('')}${btn('ir','plano','Mudar ordem','mini')}</section>`)}
+ ${dobra('sug','Semana sugerida','Do mais parado ao mais recente',cardSugerida())}
  ${dobra('curta','Vou treinar menos dias','Junta o que falta em menos treinos',cardCurta(),!!ct)}
  ${dobra('rec','Recuperação dos músculos','O que já descansou',cardRec())}
  ${dobra('cardio','Cardio e corrida','Esteira e corrida de 5 km',`<div class="stack">${cardCardio()}<section class="card"><b>Corrida de 5 km</b><div class="linha"><input id="corrida" placeholder="min:seg, ex.: 31:20" aria-label="Tempo da corrida">${btn('corrida','','Salvar')}</div>${S.corridas.length?`<small>Último: ${esc(S.corridas.at(-1).t)} em ${data(S.corridas.at(-1).d)}</small>`:''}</section></div>`,!!S.cardio.ini)}
@@ -1213,7 +1334,7 @@ gerar(){
  <section class="card"><h3>3. Como quer treinar?</h3><small>Na dúvida, deixe <b>Hipertrofia</b> (ganhar músculo).</small>${chips(TECS,v=>v===S.tec,'tec')}<small>${TEC[S.tec].t} Descanso: de ${mmss(DESC[S.tec][3])} a ${mmss(DESC[S.tec][0])}, conforme o exercício.</small></section>
  <section class="card"><h3>4. O que sua academia tem?</h3>${chips(EQ,v=>S.eq.includes(v),'eq')}</section>
  <button class="pri" data-a="gerar" ${tem?'':'disabled'}>${prev?'Gerar outra combinação':'Gerar treino'}</button>${tem?'':'<div class="dica">Escolha pelo menos um músculo e um aparelho.</div>'}</div>
- <div class="stack" id="prev">${prev?`<section class="card"><div class="linha"><h3>${prev.length} exercícios</h3><span class="tag">≈ ${minutos()} min</span></div>
+ <div class="stack" id="prev">${cardParado(prev?prev.map(id=>X[id].m):ger.m,'mp-add')}${prev?`<section class="card"><div class="linha"><h3>${prev.length} exercícios</h3><span class="tag">≈ ${minutos()} min</span></div>
  ${prev.map((id,i)=>`<div class="pex">${itemEx(id,``)}<div class="quatro">${setas('g',i,prev.length)}${btn('outro',i,'⇄ Trocar','mini')}${btn('tira',i,'✕ Tirar','mini')}</div><div class="passo">${btn('smenos',i,'−','ico')}<b>${seriesDe(id)} séries</b>${btn('smais',i,'+','ico')}<small>${TEC[tecDe(id)].n}</small></div></div>`).join('')}
  ${btn('add','prev','+ Adicionar exercício')}</section>${balancoDia()}<button class="pri" data-a="iniciar">▶ Começar treino</button><section class="card"><h3>Salvar como treino fixo</h3><small>Escolha o dia. Ele fica guardado para você repetir toda semana.</small><div class="chips">${split().map((d,i)=>btn('fixar',i,'Dia '+(i+1),'chip',i===ger.dia)).join('')}</div></section>`:'<div class="card vazio">Escolha as opções e toque em <b>Gerar treino</b>.</div>'}</div></div>`;
 },
@@ -1234,7 +1355,7 @@ treino(){
   <label>Anotações (ficam salvas para este exercício)<textarea data-nota="${e.id}" rows="2" placeholder="Ex.: banco no furo 3, pegada aberta">${esc(S.notas[e.id]||'')}</textarea></label>
   <div class="g3">${btn('det',e.id,'Como fazer')}${btn('trocar',i,'⇄ Trocar')}${btn('remover',i,'Remover')}</div>`:''}</section>`}).join('')}</div>
  ${dobra('porc-t','Porções neste treino','Veja se algo ficou de fora',porcTreino())}
- <div class="g2">${btn('add','cur','+ Exercício')}${btn('cancelar','','Descartar treino')}</div><button class="pri" data-a="fim">Finalizar treino</button>
+ ${cardParado(c.ex.map(e=>X[e.id].m),'mp-fim')}<div class="g2">${btn('add','cur','+ Exercício')}${btn('cancelar','','Descartar treino')}</div><button class="pri" data-a="fim">Finalizar treino</button>
  ${dobra('cardio-t','Cardio no final','Opcional: esteira, bicicleta…',cardCardio(),!!S.cardio.ini)}`;
 },
 lista(){
@@ -1320,7 +1441,7 @@ document.addEventListener('click',ev=>{
  if(a==='testar'){tocar('Teste do alarme');return}
  if(a==='nav'){pick=null;if(v==='lista')filtro.q='';tab=v}
  else if(a==='ir')tab=v;
- else if(a==='abrir')abrirGerador(+v);
+ else if(a==='abrir'){abrirGerador(+v);sugerirHoje()}
  else if(a==='livre'){ger={dia:null,nome:'Treino livre',m:[],s:{},t:{}};prev=null;tab='gerar'}
  else if(a==='gm'){ger.m=ger.m.includes(v)?ger.m.filter(x=>x!==v):[...ger.m,v];if(!ger.fixo)prev=null}
  else if(a==='tempo'){S.tempo=+v;if(!ger.fixo)prev=null}
@@ -1330,7 +1451,7 @@ document.addEventListener('click',ev=>{
  else if(a==='smais'||a==='smenos'){const id=prev[+v];ger.s[id]=Math.min(8,Math.max(1,seriesDe(id)+(a==='smais'?1:-1)))}
  else if(a==='fixar')salvarFixo(+v,prev.map(id=>({id,tec:tecDe(id),s:seriesDe(id)})))
  else if(a==='fixarfeito'){if(split()[resumo.dia].ex&&!confirm('Substituir o treino fixo deste dia?'))return;salvarFixo(resumo.dia,resumo.feito)}
- else if(a==='comecar'){abrirGerador(+v);iniciar()}
+ else if(a==='comecar'){abrirGerador(+v);sugerirHoje();iniciar()}
  else if(a==='apagarfixo'){if(!confirm('Apagar o treino fixo deste dia?'))return;const d=editarSplit()[v];delete d.ex;delete d.desde}
  else if(a==='semanas')S.semanas=+v;
  else if(a==='prog')aplicarProg(v);
@@ -1399,6 +1520,7 @@ document.addEventListener('click',ev=>{
  }
  else if(a==='ord')ordenar(v);
  else if(a.startsWith('mt-'))acaoMontar(a,v);
+ else if(a.startsWith('mp-'))acaoParado(a,v);
  else if(a.startsWith('ev-'))acaoPro(a,v,b);
  else if(a==='incluir')incluirMusculo(v);
  else if(a==='pm'){const[i,m]=v.split(':'),d=editarSplit()[i];d.m=d.m.includes(m)?d.m.filter(x=>x!==m):[...d.m,m]}
@@ -1531,11 +1653,11 @@ function telaMontar(){
  const entrada=`<section class="card"><h3>1. Seus exercícios</h3><input id="mtq" type="search" placeholder="Digite um exercício, ex.: extensora" autocomplete="off" aria-label="Buscar exercício"><div class="stack" id="mtsug"></div>
  ${dobra('mt-colar','Colar o treino inteiro','Um exercício por linha',`<textarea id="mttexto" rows="6" placeholder="Agachamento no Smith 4x10&#10;Cadeira extensora 3x12&#10;Mesa flexora 3x12" aria-label="Seu treino"></textarea>${btn('mt-ler','','Ler meu treino','pri')}`,!ids.length)}
  ${r.nao.map((n,i)=>`<div class="dica">Não reconheci <b>${esc(n)}</b>. Qual músculo ele trabalha?<select id="mtm${i}" aria-label="Músculo de ${esc(n)}">${Object.entries(MUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><div class="g2">${btn('mt-criar',i,'Criar exercício','mini')}${btn('mt-ignorar',i,'Ignorar','mini')}</div></div>`).join('')}</section>`;
- if(!ids.length)return head('Montar meu treino','Coloque o treino que você já faz. O app mostra os músculos e o que falta.')+entrada;
+ if(!ids.length)return head('Montar meu treino','Coloque o treino que você já faz. O app mostra os músculos e o que falta.')+cardParado([],'mp-montar')+entrada;
  const l=analiseMontar(),falta=l.filter(x=>x.st!=='ok'&&x.st!=='muito'&&TIPOS[t][1].includes(x.m));
  return head('Montar meu treino','Coloque o treino que você já faz. O app mostra os músculos e o que falta.')+`<div class="cols"><div class="stack">${entrada}
  <section class="card"><div class="linha"><h3>${r.ex.length} exercício(s)</h3>${btn('mt-limpar','','Limpar','mini')}</div>${r.ex.map((e,i)=>`<div class="pex">${itemEx(e.id)}<div class="passo">${btn('mt-menos',i,'−','ico')}<b>${e.s} séries</b>${btn('mt-mais',i,'+','ico')}${btn('mt-tirar',i,'✕ Tirar','mini')}${setas('m',i,r.ex.length)}</div>${familia(e.id).length?dobra('mtv-'+e.id,'⇄ Trocar variação',familia(e.id).length+' opções parecidas','<div class="stack varias">'+familia(e.id).map(o=>btn('mt-var',i+':'+o,esc(X[o].n),'sug')).join('')+'</div>'):''}</div>`).join('')}</section></div>
- <div class="stack"><section class="card aviso"><h3>Parece um treino de ${TIPOS[t][0]}</h3><small>Se não for, toque no certo:</small>${chips(Object.fromEntries(Object.entries(TIPOS).map(([k,v])=>[k,v[0]])),k=>k===t,'mt-tipo')}
+ <div class="stack">${cardParado(ids.map(id=>X[id].m),'mp-montar')}<section class="card aviso"><h3>Parece um treino de ${TIPOS[t][0]}</h3><small>Se não for, toque no certo:</small>${chips(Object.fromEntries(Object.entries(TIPOS).map(([k,v])=>[k,v[0]])),k=>k===t,'mt-tipo')}
  <p>${falta.length?'Para ficar completo, falta cuidar de: <b>'+falta.map(x=>MUS[x.m]).join(', ')+'</b>.':'✓ Treino completo para este tipo.'}</p>${falta.some(x=>x.id)?btn('mt-completar','','✨ Completar para mim','pri'):''}</section>
  <section class="card"><h3>Músculos que ele pega</h3>${corpo([...new Set(ids.flatMap(partes))],[...new Set(ids.flatMap(secundarios))])}${LEGENDA}${l.map(x=>linhaBal(x,id=>btn('mt-add',id,'+ '+esc(X[id].n),'sug'))).join('')}</section>
  <section class="card"><h3>2. Salvar ou treinar</h3><small>Salve em um dia para repetir toda semana.</small><div class="chips">${split().map((d,i)=>btn('mt-salvar',i,'Dia '+(i+1),'chip')).join('')}</div><button class="pri" data-a="mt-iniciar">▶ Treinar agora</button></section></div></div>`;
@@ -1638,7 +1760,8 @@ V.hoje=()=>{
  t=t.replace(/<button[^>]*data-v="montar"[^>]*>.*?<\/button><button data-a="livre">.*?<\/button>/,'');
  t=t.replace('<div class="cols"><div class="stack">',m=>atalhos()+m);
  const [nums,graf]=(x=>{const i=x.indexOf('<section');return i<0?[x,'']:[x.slice(0,i),x.slice(i)]})(painel());
- const i=t.indexOf('class="hero"'),j=t.indexOf('</section>',i)+10;t=t.slice(0,j)+nums+t.slice(j);
+ const i=t.indexOf('class="hero"'),j=t.indexOf('</section>',i)+10;const ct=curtaAtiva()?.treinos.find(x=>!x.feito),musHoje=ct?ct.ex.map(e=>X[e.id].m):(split()[proximo()].ex?.map(e=>X[e.id].m)||split()[proximo()].m);
+ t=t.slice(0,j)+cardParado(musHoje,'mp-hoje')+nums+t.slice(j);
  t=t.replace(/<section class="card"><div class="linha"><b>Sua semana<\/b>[\s\S]*?<\/section>/,'');
  t=t.replace(/(<section class="hero">[\s\S]*?<\/(p|h2)>)(?=<button)/,(m,a)=>a+barraSemana());
  // não repete a lista de músculos quando o título já diz a mesma coisa
