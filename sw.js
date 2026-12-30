@@ -1,4 +1,4 @@
-const C='treino-v8',F=['./','index.html','manifest.webmanifest','icon-192-v2.png','icon-512-v2.png'];
+const C='treino-v9',F=['./','index.html','manifest.webmanifest','icon-192-v2.png','icon-512-v2.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('treino-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

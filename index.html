@@ -1034,8 +1034,10 @@ function toque(){
  if(audio.state==='suspended')audio.resume();
  [0,.13,.26,.39].forEach(t=>{const o=audio.createOscillator(),g=audio.createGain(),i=audio.currentTime+t;o.type='square';o.frequency.value=2048;g.gain.setValueAtTime(.5,i);o.connect(g).connect(audio.destination);o.start(i);o.stop(i+.08)});
 }
+// um campo que ficou com o foco faz o celular abrir o teclado sozinho quando o cronômetro acaba
+function soltarCampo(){const f=document.activeElement;if(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName))f.blur()}
 function tocar(titulo){
- parar(true);toque();alarme=setInterval(toque,1000);fimAlarme=setTimeout(parar,60000);
+ soltarCampo();parar(true);toque();alarme=setInterval(toque,1000);fimAlarme=setTimeout(parar,60000);
  $('#at').textContent=titulo;$('#alarme').hidden=false;
 }
 function parar(deixa){if(deixa!==true&&foraFim&&foraFim<=Date.now())pararFora();clearInterval(alarme);clearTimeout(fimAlarme);alarme=null;if(navigator.vibrate)navigator.vibrate(0);const a=$('#alarme');if(a)a.hidden=true}
@@ -1043,7 +1045,7 @@ let audio=null,trava=null;
 function prepararSom(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}}
 function bip(){if(navigator.vibrate)navigator.vibrate([300,150,300]);if(!S.som||!audio)return;[0,.25,.5].forEach(t=>{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g).connect(audio.destination);o.start(audio.currentTime+t);o.stop(audio.currentTime+t+.15)})}
 async function ligarTela(){try{if((S.cur||S.cardio.ini)&&navigator.wakeLock)trava=await navigator.wakeLock.request('screen')}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){ligarTela();tick()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){ligarTela();tick()}else if(S.rest)soltarCampo()});
 function descansar(s,txt){S.rest={fim:Date.now()+s*1000,tot:s,txt};tick()}
 // cronômetro fora do app: um áudio do tamanho do descanso toca com a tela desligada,
 // aparece na notificação e na tela bloqueada e termina com os bipes
