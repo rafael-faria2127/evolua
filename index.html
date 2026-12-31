@@ -683,7 +683,7 @@ function carregarBase(){
  S.base=1;
 }
 let tab='hoje',ger=null,prev=null,det=null,volta='hoje',resumo=null,filtro={m:'peito',e:'',q:''},evo='',aberto=0,pick=null,aviso='';
-const save=()=>{reviver();try{localStorage.setItem(KEY,JSON.stringify(S));aviso=''}catch(e){aviso='Não consegui salvar neste navegador. Baixe uma cópia no Perfil.'}mudou()};
+const save=()=>{reviver();try{localStorage.setItem(KEY,JSON.stringify(S));aviso=''}catch(e){aviso='Não consegui salvar neste navegador. Baixe uma cópia no Perfil.'}mudou();resumoRitmo()};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>parseFloat(String(v??'').replace(',','.'))||0;
@@ -2108,6 +2108,13 @@ addEventListener('online',()=>{ligarNuvem();agendar(500)});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){ligarNuvem();agendar(500)}else if(M.sujo)agendar(0)});
 setInterval(tick,250);
 render(true);ligarTela();ligarNuvem();
+/* resumo para o app Ritmo mostrar o treino (mesmo endereço, mesmo aparelho) */
+function resumoRitmo(){try{
+ const sp=split(),ordem=S.hist.length?semanaSugerida():sp.map((_,i)=>i);
+ const treinos=ordem.map(i=>({nome:sp[i].n,ex:treinoDoDia(i).map(id=>{const e=(sp[i].ex||[]).find(x=>x.id===id);return X[id].n+(e?' · '+e.s+' séries':'')})}));
+ localStorage.setItem('resumo-treino',JSON.stringify({t:Date.now(),dias:S.dias,min:S.tempo,treinos,hist:S.hist.slice(-20).map(h=>({d:h.d,nome:h.nome||''})),peso:S.pesos.at(-1)?.kg||num(S.perfil.peso)||0}));
+}catch(e){}}
+setTimeout(resumoRitmo,1500);addEventListener('pagehide',resumoRitmo);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
